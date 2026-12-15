@@ -50,6 +50,7 @@ import com.hexadecinull.vineos.ui.screens.AppSettings
 import com.hexadecinull.vineos.ui.screens.AppShortcutsScreen
 import com.hexadecinull.vineos.ui.screens.CreateInstanceScreen
 import com.hexadecinull.vineos.ui.screens.HomeScreen
+import com.hexadecinull.vineos.ui.screens.HostAppsScreen
 import com.hexadecinull.vineos.ui.screens.InstanceDetailScreen
 import com.hexadecinull.vineos.ui.screens.LicenseDetailScreen
 import com.hexadecinull.vineos.ui.screens.LicensesScreen
@@ -172,6 +173,7 @@ fun WayondroidApp(settings: AppSettings, onSettingsChange: (AppSettings) -> Unit
                     },
                     onStopInstance = vm::stopInstance,
                     onInstanceDetail = { navController.navigate(Screen.InstanceDetail.createRoute(it.id)) },
+                    onImportApps = { navController.navigate(Screen.HostApps.createRoute(it.id)) },
                     onDeleteInstance = vm::deleteInstance,
                     onCreateInstance = { navController.navigate(Screen.ROMs.route) },
                     modifier = Modifier.fillMaxSize(),
@@ -257,6 +259,15 @@ fun WayondroidApp(settings: AppSettings, onSettingsChange: (AppSettings) -> Unit
                 )
             }
 
+            composable(Screen.HostApps.route) { back ->
+                val id = back.arguments?.getString("instanceId") ?: return@composable
+                HostAppsScreen(
+                    instanceId = id,
+                    onBack = { navController.popBackStack() },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
             composable(Screen.InstanceDetail.route) { back ->
                 val id = back.arguments?.getString("instanceId") ?: return@composable
                 InstanceDetailScreen(
@@ -264,6 +275,7 @@ fun WayondroidApp(settings: AppSettings, onSettingsChange: (AppSettings) -> Unit
                     onBack = { navController.popBackStack() },
                     onLaunch = { navController.navigate(Screen.VMDisplay.createRoute(it)) },
                     onDeleted = { navController.popBackStack() },
+                    onImportApps = { navController.navigate(Screen.HostApps.createRoute(id)) },
                     modifier = Modifier.fillMaxSize(),
                 )
             }

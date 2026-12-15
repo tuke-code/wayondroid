@@ -26,6 +26,14 @@
     <!-- Required for vibration feedback in the UI -->
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Host apps with launcher icons are visible to the import list -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:name=".VineApplication"
         android:allowBackup="false"

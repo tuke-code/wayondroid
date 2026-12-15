@@ -292,4 +292,30 @@
     <string name="snapshot_restoring">Restoring %1$s</string>
     <string name="shizuku_probe_failed">Probe failed</string>
     <string name="shizuku_not_connected">Shizuku is not connected or not granted</string>
+
+    <!-- Import apps from the host -->
+    <string name="import_apps_title">Import apps</string>
+    <string name="import_apps_description">Install apps from this phone into this instance. Only apps with a launcher icon are listed.</string>
+    <string name="import_apps_search">Search apps</string>
+    <string name="import_apps_from_file">Import from APK file</string>
+    <string name="import_apps_from_file_desc">Pick an APK from this phone\'s storage</string>
+    <string name="import_apps_import">Import</string>
+    <string name="import_apps_import_count">Import %1$d</string>
+    <string name="import_apps_loading">Loading apps…</string>
+    <string name="import_apps_empty">No apps found</string>
+    <string name="import_apps_stopped">Start the instance first, then import apps.</string>
+    <string name="import_apps_booting">The instance is starting. Import apps once it has finished booting.</string>
+    <string name="import_apps_importing">Importing %1$s…</string>
+    <string name="import_apps_installing_apk">Installing the selected APK…</string>
+    <string name="import_apps_done">Import complete</string>
+    <string name="import_apps_done_count">%1$d of %2$d apps imported</string>
+    <string name="import_apps_failed">Could not import %1$s: %2$s</string>
+    <string name="import_apps_apk_done">APK imported</string>
+    <string name="import_apps_apk_failed">Could not install the APK: %1$s</string>
+    <string name="import_apps_no_apk">Could not read the selected file</string>
+    <string name="import_apps_only_rootless">Importing host apps is only supported by the rootless engine.</string>
+    <string name="import_apps_guest_not_running">The guest is not running.</string>
+    <string name="import_apps_pm_failed">Package manager error: %1$s</string>
+    <string name="import_apps_too_new">This app needs Android API %1$d, but the guest only has API %2$d.</string>
+    <string name="import_apps_timeout">The package manager did not answer in time.</string>
 </resources>

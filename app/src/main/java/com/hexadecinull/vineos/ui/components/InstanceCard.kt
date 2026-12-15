@@ -34,6 +34,7 @@ fun InstanceCard(
     onLaunchClick: (VMInstance) -> Unit,
     onStopClick: (VMInstance) -> Unit,
     onCardClick: (VMInstance) -> Unit,
+    onImportClick: (VMInstance) -> Unit,
     onDeleteClick: (VMInstance) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -166,6 +167,13 @@ fun InstanceCard(
                             onClick = {
                                 showMenu = false
                                 onCardClick(instance)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.import_apps_title)) },
+                            onClick = {
+                                showMenu = false
+                                onImportClick(instance)
                             },
                         )
                         DropdownMenuItem(

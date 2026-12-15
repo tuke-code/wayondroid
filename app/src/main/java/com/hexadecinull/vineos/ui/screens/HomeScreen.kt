@@ -25,6 +25,7 @@ fun HomeScreen(
     onLaunchInstance: (VMInstance) -> Unit,
     onStopInstance: (VMInstance) -> Unit,
     onInstanceDetail: (VMInstance) -> Unit,
+    onImportApps: (VMInstance) -> Unit,
     onDeleteInstance: (VMInstance) -> Unit,
     onCreateInstance: () -> Unit,
     modifier: Modifier = Modifier,
@@ -75,6 +76,7 @@ fun HomeScreen(
                             onLaunchClick = onLaunchInstance,
                             onStopClick = onStopInstance,
                             onCardClick = onInstanceDetail,
+                            onImportClick = onImportApps,
                             onDeleteClick = onDeleteInstance,
                         )
                     }

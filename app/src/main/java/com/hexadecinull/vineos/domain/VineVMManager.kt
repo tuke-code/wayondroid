@@ -2,6 +2,7 @@ package com.hexadecinull.vineos.domain
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.view.WindowManager
 import androidx.core.content.ContextCompat
@@ -56,6 +57,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 data class SnapshotEvent(val kind: String, val instanceId: String, val name: String, val ok: Boolean, val message: String)
 
@@ -268,6 +270,132 @@ class VineVMManager @Inject constructor(
         val png = HelperProtocol.decodeIcon(reply.payload) ?: return null
         shortcutStore.saveIcon(instanceId, packageName, png)
         return png
+    }
+
+    /**
+     * Copies a host app and its split APKs through the instance's /data bind,
+     * then hands them to the guest's package manager.
+     */
+    suspend fun installHostApp(instance: VMInstance, packageName: String): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val info = context.packageManager.getApplicationInfo(packageName, 0)
+            val apks = buildList {
+                add(File(info.sourceDir))
+                info.splitSourceDirs?.forEach { add(File(it)) }
+            }.filter { it.isFile }
+            if (apks.isEmpty()) error(context.appString(R.string.import_apps_no_apk))
+            installGuestApks(instance, packageName, apks)
+        }
+    }
+
+    suspend fun installHostApk(instance: VMInstance, uri: Uri): Result<String> = withContext(Dispatchers.IO) {
+        runCatching {
+            val temp = File(context.cacheDir, "host-import-${System.nanoTime()}.apk")
+            try {
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    temp.outputStream().use { output -> input.copyTo(output) }
+                } ?: error(context.appString(R.string.import_apps_no_apk))
+                installGuestApks(instance, "picked-apk", listOf(temp))
+            } finally {
+                temp.delete()
+            }
+        }
+    }
+
+    private data class GuestPmResult(val exit: Int, val output: String)
+
+    private suspend fun guestPmResult(instance: VMInstance, timeoutMs: Long, vararg args: String): GuestPmResult {
+        return guestCommandResult(instance, timeoutMs, "pm", *args)
+    }
+
+    private suspend fun guestCommandResult(instance: VMInstance, timeoutMs: Long, vararg args: String): GuestPmResult {
+        val reply = helperFor(instance.id).request(
+            "exec",
+            instance.id,
+            timeoutMs.toString(),
+            *args,
+            timeoutMs = timeoutMs + 5_000,
+        )
+        if (!reply.ok) error(reply.payload)
+        val exit = reply.payload.lineSequence().firstOrNull()?.removePrefix("exit=")?.toIntOrNull() ?: -1
+        val output = reply.payload.lineSequence().drop(1).joinToString("\n").trim()
+        if (exit == -1) error(context.appString(R.string.import_apps_timeout))
+        return GuestPmResult(exit, output)
+    }
+
+    private suspend fun guestShellResult(instance: VMInstance, timeoutMs: Long, script: String): GuestPmResult =
+        guestCommandResult(instance, timeoutMs, "sh", "-c", script)
+
+    private fun shellQuote(value: String): String = "'" + value.replace("'", "'\\''") + "'"
+
+    private fun pmError(result: GuestPmResult): Throwable {
+        val text = result.output
+        Regex("""Requires newer sdk version #(\d+) \(current version is #(\d+)\)""").find(text)?.let { match ->
+            return IllegalStateException(
+                context.appString(
+                    R.string.import_apps_too_new,
+                    match.groupValues[1].toInt(),
+                    match.groupValues[2].toInt(),
+                ),
+            )
+        }
+        val failure = Regex("""Failure \[[^\]]*]""").find(text)?.value
+        val message = (failure ?: text).ifBlank { "exit ${result.exit}" }.take(800)
+        return IllegalStateException(context.appString(R.string.import_apps_pm_failed, message))
+    }
+
+    private suspend fun installGuestApks(instance: VMInstance, stagingName: String, apkFiles: List<File>): String {
+        if (!isRootless(instance.id)) error(context.appString(R.string.import_apps_only_rootless))
+        val engine = helperFor(instance.id)
+        if (!engine.isReady) error(context.appString(R.string.import_apps_guest_not_running))
+
+        val safeName = stagingName.replace(Regex("[^A-Za-z0-9._-]"), "_").take(48)
+        val stagingRoot = File(instance.storagePath, "rootless/data/vine-import").apply { mkdirs() }
+        val staging = File(stagingRoot, "$safeName-${System.nanoTime()}").apply { mkdirs() }
+        try {
+            apkFiles.forEachIndexed { index, source ->
+                val name = if (index == 0) "base.apk" else "split_$index.apk"
+                source.inputStream().use { input ->
+                    File(staging, name).outputStream().use { output -> input.copyTo(output) }
+                }
+            }
+            val total = apkFiles.sumOf { it.length() }
+            val create = guestPmResult(
+                instance,
+                180_000,
+                "install-create",
+                "-r",
+                "-d",
+                "--user",
+                "0",
+                "-S",
+                total.toString(),
+            )
+            if (create.exit != 0) throw pmError(create)
+            val session = Regex("""\[(\d+)]""").find(create.output)?.groupValues?.get(1)
+                ?: throw pmError(create)
+            var committed = false
+            try {
+                apkFiles.forEachIndexed { index, file ->
+                    val name = if (index == 0) "base.apk" else "split_$index.apk"
+                    val guestPath = "/data/vine-import/${staging.name}/$name"
+                    // PackageInstaller runs in system_server and cannot read the host
+                    // app's SELinux label; stream the file through the guest shell instead.
+                    val script = "cat ${shellQuote(guestPath)} | pm install-write -S ${file.length()} $session ${shellQuote(name)}"
+                    val write = guestShellResult(instance, 180_000, script)
+                    if (write.exit != 0) throw pmError(write)
+                }
+                val commit = guestPmResult(instance, 180_000, "install-commit", session)
+                if (commit.exit != 0) throw pmError(commit)
+                committed = true
+            } finally {
+                if (!committed) runCatching { guestPmResult(instance, 15_000, "install-abandon", session) }
+            }
+            return context.appString(R.string.import_apps_done)
+        } finally {
+            staging.deleteRecursively()
+            if (stagingRoot.list().isNullOrEmpty()) stagingRoot.delete()
+        }
     }
 
     // Opens an app now when the instance is up, otherwise as soon as it has booted

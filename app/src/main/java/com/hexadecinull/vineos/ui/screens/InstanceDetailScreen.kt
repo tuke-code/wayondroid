@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.HighQuality
@@ -46,6 +47,7 @@ fun InstanceDetailScreen(
     onBack: () -> Unit,
     onLaunch: (String) -> Unit,
     onDeleted: () -> Unit,
+    onImportApps: () -> Unit,
     modifier: Modifier = Modifier,
     vm: InstanceDetailViewModel = hiltViewModel(),
 ) {
@@ -74,6 +76,11 @@ fun InstanceDetailScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onImportApps) {
+                        Icon(Icons.Filled.Download, contentDescription = stringResource(R.string.import_apps_title))
                     }
                 },
             )
