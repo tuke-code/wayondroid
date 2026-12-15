@@ -40,6 +40,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.hexadecinull.vineos.data.models.VMStatus
 import com.hexadecinull.vineos.domain.shortcuts.ShortcutLauncher
 import com.hexadecinull.vineos.domain.shortcuts.ShortcutTarget
 import com.hexadecinull.vineos.ui.GuestKeys
@@ -168,7 +169,9 @@ fun WayondroidApp(settings: AppSettings, onSettingsChange: (AppSettings) -> Unit
                 HomeScreen(
                     instances = uiState.instances,
                     onLaunchInstance = { instance ->
-                        vm.launchInstance(instance)
+                        if (instance.status == VMStatus.STOPPED || instance.status == VMStatus.ERROR) {
+                            vm.launchInstance(instance)
+                        }
                         navController.navigate(Screen.VMDisplay.createRoute(instance.id))
                     },
                     onStopInstance = vm::stopInstance,

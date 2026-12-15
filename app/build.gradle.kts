@@ -111,6 +111,8 @@ android {
         jniLibs {
             // libvine_helper.so is an executable that su starts, so it has to be extracted to disk instead of mapped from the APK
             useLegacyPackaging = true
+            // This entry is the preinstalled guest app (an APK zip), not an ELF library.
+            keepDebugSymbols += "**/libvine_importer.so"
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -201,3 +203,13 @@ for ((abi, scriptAbi) in listOf("arm64-v8a" to "aarch64", "x86_64" to "x86_64"))
     }
     tasks.named("preBuild") { dependsOn(buildTawcroot) }
 }
+
+// The guest-side importer is copied into the instance's /system/app by the native rootless prep.
+// Packaging the APK under a lib*.so name lets it ride along as a regular native library entry.
+val stageGuestImporter = tasks.register<Copy>("stageGuestImporter") {
+    dependsOn(":guest-importer:assembleDebug")
+    from(project(":guest-importer").layout.buildDirectory.file("outputs/apk/debug/guest-importer-debug.apk"))
+    rename { "libvine_importer.so" }
+    into(layout.projectDirectory.dir("src/main/jniLibs/arm64-v8a"))
+}
+tasks.named("preBuild") { dependsOn(stageGuestImporter) }

@@ -75,7 +75,8 @@ fun HomeScreen(
                             instance = instance,
                             onLaunchClick = onLaunchInstance,
                             onStopClick = onStopInstance,
-                            onCardClick = onInstanceDetail,
+                            onCardClick = onLaunchInstance,
+                            onDetailsClick = onInstanceDetail,
                             onImportClick = onImportApps,
                             onDeleteClick = onDeleteInstance,
                         )

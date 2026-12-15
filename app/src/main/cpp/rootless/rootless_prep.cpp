@@ -540,6 +540,15 @@ bool prepare_rootfs(const Layout& l, const PrepOptions& o, std::string* error) {
     for (const char* d : {"/dev/socket", "/dev/pts", "/dev/input", "/mnt/vendor", "/mnt/product", "/run/user/1000"}) {
         if (!mkdirs_or_fail(R + d, error)) return false;
     }
+    // Device links and runtime directories done; add the guest importer if this build ships one.
+    const std::string importer = o.lib_dir + "/libvine_importer.so";
+    if (is_regular_file(importer)) {
+        const std::string importer_dir = R + "/system/app/VineImporter";
+        if (!mkdirs_or_fail(importer_dir, error) ||
+            !copy_mode(importer, importer_dir + "/VineImporter.apk", 0644, error)) {
+            return false;
+        }
+    }
     return mkdirs_or_fail(l.run + "/pulse", error);
 }
 

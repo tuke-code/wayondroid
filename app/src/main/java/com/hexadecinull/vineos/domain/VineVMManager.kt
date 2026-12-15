@@ -72,6 +72,7 @@ class VineVMManager @Inject constructor(
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val statusFlows = ConcurrentHashMap<String, MutableStateFlow<VMStatus>>()
     private val errorFlows = ConcurrentHashMap<String, MutableStateFlow<String?>>()
+    private val hostBridges = ConcurrentHashMap<String, HostBridgeServer>()
     private val pendingLaunch = ConcurrentHashMap<String, String>()
     private val startLocks = ConcurrentHashMap<String, Mutex>()
     private val persistQueue = Channel<Pair<String, VMStatus>>(Channel.UNLIMITED)
@@ -164,7 +165,22 @@ class VineVMManager @Inject constructor(
             "qemu32=${if (needs32) 1 else 0}",
             timeoutMs = 120_000,
         )
-        if (!reply.ok) fail(instance.id, reply.payload.ifBlank { context.appString(R.string.vm_start_failed) })
+        if (!reply.ok) {
+            fail(instance.id, reply.payload.ifBlank { context.appString(R.string.vm_start_failed) })
+        } else if (isRootless(instance.id)) {
+            ensureHostBridge(instance)
+        }
+    }
+
+    private fun ensureHostBridge(instance: VMInstance) {
+        hostBridges.getOrPut(instance.id) {
+            HostBridgeServer(context, instance) { packageName -> installHostApp(instance, packageName) }
+                .also { it.start(scope) }
+        }
+    }
+
+    private fun stopHostBridge(instanceId: String) {
+        hostBridges.remove(instanceId)?.stop()
     }
 
     fun stopInstance(instance: VMInstance) {
@@ -179,11 +195,13 @@ class VineVMManager @Inject constructor(
         pendingLaunch.remove(instanceId)
         val engine = helperFor(instanceId)
         if (engine.isReady) engine.request(if (force) "kill" else "stop", instanceId, timeoutMs = 30_000)
+        stopHostBridge(instanceId)
         setStatus(instanceId, VMStatus.STOPPED)
     }
 
     // Stops the guest, then removes its files. Files made by the root helper need the helper to delete them.
     suspend fun deleteInstanceFiles(instance: VMInstance) {
+        stopHostBridge(instance.id)
         halt(instance.id, force = true)
         val dir = File(instance.storagePath)
         if (dir.exists()) runCatching { deleteTreeNoFollow(dir) }
@@ -487,6 +505,7 @@ class VineVMManager @Inject constructor(
                         f.getOrNull(2).orEmpty().ifBlank { context.appString(R.string.vm_stopped_unexpectedly) }
                 }
                 setStatus(id, status)
+                if (status == VMStatus.STOPPED || status == VMStatus.ERROR) stopHostBridge(id)
                 when (status) {
                     VMStatus.RUNNING -> pendingLaunch.remove(id)?.let { pkg -> scope.launch { launchWithRetry(id, pkg) } }
                     VMStatus.STOPPED, VMStatus.ERROR -> pendingLaunch.remove(id)
