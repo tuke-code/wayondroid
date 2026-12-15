@@ -3,7 +3,7 @@ package com.hexadecinull.vineos
 import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
-import android.content.res.Resources
+import android.os.LocaleList
 import androidx.annotation.StringRes
 import java.util.Locale
 
@@ -28,17 +28,13 @@ object AppLanguageStore {
     fun effective(context: Context): AppLanguage {
         val chosen = get(context)
         if (chosen != AppLanguage.System) return chosen
-        return if (Resources.getSystem().configuration.locales[0].language.startsWith("zh")) {
-            AppLanguage.Chinese
-        } else {
-            AppLanguage.English
-        }
+        return systemLocale().let { if (it.language.startsWith("zh")) AppLanguage.Chinese else AppLanguage.English }
     }
 
     /** A context whose resources use the chosen language. */
     fun wrap(context: Context): Context {
         val locale = when (get(context)) {
-            AppLanguage.System -> return context
+            AppLanguage.System -> systemLocale()
             AppLanguage.Chinese -> Locale.SIMPLIFIED_CHINESE
             AppLanguage.English -> Locale.ENGLISH
         }
@@ -50,12 +46,14 @@ object AppLanguageStore {
     fun needsRecreate(context: Context): Boolean {
         val actual = context.resources.configuration.locales[0].language
         val expected = when (get(context)) {
-            AppLanguage.System -> Resources.getSystem().configuration.locales[0].language
+            AppLanguage.System -> systemLocale().language
             AppLanguage.Chinese -> "zh"
             AppLanguage.English -> "en"
         }
         return actual != expected
     }
+
+    private fun systemLocale(): Locale = LocaleList.getDefault()[0]
 }
 
 fun Context.appLocalized(): Context = AppLanguageStore.wrap(this)
