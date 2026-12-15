@@ -140,7 +140,7 @@ fun InstanceDetailScreen(
                 }
                 OutlinedButton(
                     onClick = { showDeleteConfirm = true },
-                    enabled = instance.status == VMStatus.STOPPED,
+                    enabled = instance.status == VMStatus.STOPPED || instance.status == VMStatus.ERROR,
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))

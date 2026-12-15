@@ -31,6 +31,11 @@ import com.hexadecinull.vineos.service.VineService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -179,11 +184,30 @@ class VineVMManager @Inject constructor(
     suspend fun deleteInstanceFiles(instance: VMInstance) {
         halt(instance.id, force = true)
         val dir = File(instance.storagePath)
-        if (dir.exists()) dir.deleteRecursively()
+        if (dir.exists()) runCatching { deleteTreeNoFollow(dir) }
         if (dir.exists() && connectFor(instance.id) == null) helperFor(instance.id).request("rmtree", dir.path, timeoutMs = 120_000)
         shortcutStore.forgetInstance(instance.id)
         statusFlows.remove(instance.id)
         errorFlows.remove(instance.id)
+    }
+
+    // A guest rootfs has symlinks into the host system; never follow them while deleting.
+    private fun deleteTreeNoFollow(dir: File) {
+        Files.walkFileTree(
+            dir.toPath(),
+            object : SimpleFileVisitor<Path>() {
+                override fun visitFile(file: Path, attrs: BasicFileAttributes): FileVisitResult {
+                    Files.deleteIfExists(file)
+                    return FileVisitResult.CONTINUE
+                }
+
+                override fun postVisitDirectory(directory: Path, error: IOException?): FileVisitResult {
+                    if (error != null) throw error
+                    Files.deleteIfExists(directory)
+                    return FileVisitResult.CONTINUE
+                }
+            },
+        )
     }
 
     fun pauseInstance(instanceId: String) {

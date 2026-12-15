@@ -59,7 +59,13 @@ bool copy_mode(const std::string& src, const std::string& dst, mode_t mode, std:
 }
 
 bool symlink_over(const std::string& target, const std::string& path, std::string* error) {
-    unlink(path.c_str());
+    struct stat st{};
+    if (lstat(path.c_str(), &st) == 0) {
+        // A previous boot can leave an empty directory where the device node
+        // link belongs; unlink() cannot remove directories.
+        const int rc = S_ISDIR(st.st_mode) ? rmdir(path.c_str()) : unlink(path.c_str());
+        if (rc != 0) return fail_errno(error, "remove " + path);
+    }
     return symlink(target.c_str(), path.c_str()) == 0 || fail_errno(error, "symlink " + path);
 }
 

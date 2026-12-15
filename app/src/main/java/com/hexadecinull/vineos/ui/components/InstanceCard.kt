@@ -174,7 +174,7 @@ fun InstanceCard(
                                 showMenu = false
                                 onDeleteClick(instance)
                             },
-                            enabled = instance.status == VMStatus.STOPPED
+                            enabled = instance.status == VMStatus.STOPPED || instance.status == VMStatus.ERROR
                         )
                     }
                 }
