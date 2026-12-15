@@ -1,5 +1,6 @@
 package com.hexadecinull.vineos.ui.screens
 
+import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,8 +14,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.hexadecinull.vineos.AppLanguage
+import com.hexadecinull.vineos.AppLanguageStore
 import com.hexadecinull.vineos.BuildConfig
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.data.models.GuestResolution
 import com.hexadecinull.vineos.data.models.NavButtonsMode
 import com.hexadecinull.vineos.data.models.ScreenFit
@@ -53,10 +59,84 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val maxStorageMb = rememberMaxStorageMb()
+    val context = LocalContext.current
+    val language = AppLanguageStore.get(context)
+    val languageLabels = AppLanguage.entries.associateWith {
+        stringResource(
+            when (it) {
+                AppLanguage.System -> R.string.language_system
+                AppLanguage.Chinese -> R.string.language_chinese
+                AppLanguage.English -> R.string.language_english
+            },
+        )
+    }
+    val languageDescriptions = AppLanguage.entries.associateWith {
+        stringResource(
+            when (it) {
+                AppLanguage.System -> R.string.language_system_desc
+                AppLanguage.Chinese -> R.string.language_chinese_desc
+                AppLanguage.English -> R.string.language_english_desc
+            },
+        )
+    }
+    val navButtonLabels = NavButtonsMode.entries.associateWith {
+        stringResource(
+            when (it) {
+                NavButtonsMode.HIDDEN -> R.string.nav_hidden
+                NavButtonsMode.AUTO_HIDE -> R.string.nav_autohide
+                NavButtonsMode.ALWAYS -> R.string.nav_always
+            },
+        )
+    }
+    val navButtonDescriptions = NavButtonsMode.entries.associateWith {
+        stringResource(
+            when (it) {
+                NavButtonsMode.HIDDEN -> R.string.nav_hidden_desc
+                NavButtonsMode.AUTO_HIDE -> R.string.nav_autohide_desc
+                NavButtonsMode.ALWAYS -> R.string.nav_always_desc
+            },
+        )
+    }
+    val screenFitLabels = ScreenFit.entries.associateWith {
+        stringResource(
+            when (it) {
+                ScreenFit.FILL -> R.string.screen_fit_fill
+                ScreenFit.KEEP_ASPECT -> R.string.screen_fit_keep
+            },
+        )
+    }
+    val screenFitDescriptions = ScreenFit.entries.associateWith {
+        stringResource(
+            when (it) {
+                ScreenFit.FILL -> R.string.screen_fit_fill_desc
+                ScreenFit.KEEP_ASPECT -> R.string.screen_fit_keep_desc
+            },
+        )
+    }
+    val resolutionLabels = GuestResolution.entries.associateWith {
+        stringResource(
+            when (it) {
+                GuestResolution.NATIVE -> R.string.resolution_native
+                GuestResolution.HIGH -> R.string.resolution_high
+                GuestResolution.BALANCED -> R.string.resolution_balanced
+                GuestResolution.LOW -> R.string.resolution_low
+            },
+        )
+    }
+    val resolutionDescriptions = GuestResolution.entries.associateWith {
+        stringResource(
+            when (it) {
+                GuestResolution.NATIVE -> R.string.resolution_native_desc
+                GuestResolution.HIGH -> R.string.resolution_high_desc
+                GuestResolution.BALANCED -> R.string.resolution_balanced_desc
+                GuestResolution.LOW -> R.string.resolution_low_desc
+            },
+        )
+    }
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(R.string.settings_title)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                 )
@@ -71,23 +151,38 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = 24.dp)
         ) {
-            SettingsSection(title = "Appearance") {
+            SettingsSection(title = stringResource(R.string.settings_language)) {
+                ChoiceSettingsItem(
+                    icon = Icons.Outlined.Language,
+                    title = stringResource(R.string.app_language),
+                    options = AppLanguage.entries,
+                    selected = language,
+                    label = { languageLabels.getValue(it) },
+                    description = { languageDescriptions.getValue(it) },
+                    onSelect = {
+                        AppLanguageStore.set(context, it)
+                        (context as? Activity)?.recreate()
+                    },
+                )
+            }
+
+            SettingsSection(title = stringResource(R.string.settings_appearance)) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     SwitchSettingsItem(
                         icon = Icons.Outlined.Palette,
-                        title = "Material You",
-                        subtitle = "Use wallpaper-based dynamic colors",
+                        title = stringResource(R.string.settings_material_you),
+                        subtitle = stringResource(R.string.settings_material_you_desc),
                         checked = settings.dynamicColor,
                         onCheckedChange = { onSettingsChange(settings.copy(dynamicColor = it)) }
                     )
                 }
             }
 
-            SettingsSection(title = "VM Defaults") {
+            SettingsSection(title = stringResource(R.string.settings_vm_defaults)) {
                 SliderSettingsItem(
                     icon = Icons.Outlined.Memory,
-                    title = "Default RAM",
-                    subtitle = "${settings.defaultRamMb} MB",
+                    title = stringResource(R.string.settings_default_ram),
+                    subtitle = stringResource(R.string.label_ram_mb, settings.defaultRamMb),
                     value = settings.defaultRamMb.toFloat(),
                     valueRange = 512f..4096f,
                     steps = 6,  // 512, 768, 1024, 1536, 2048, 3072, 4096
@@ -95,15 +190,16 @@ fun SettingsScreen(
                 )
                 StorageSettingsItem(
                     icon = Icons.Outlined.Storage,
-                    title = "Default Storage",
+                    title = stringResource(R.string.settings_default_storage),
                     valueMb = settings.defaultStorageMb,
                     maxMb = maxStorageMb,
                     onValueChange = { onSettingsChange(settings.copy(defaultStorageMb = it)) }
                 )
                 SliderSettingsItem(
                     icon = Icons.Outlined.DeveloperBoard,
-                    title = "Default CPU Cores",
-                    subtitle = if (settings.defaultCpuCores == 0) "Unlimited" else "${settings.defaultCpuCores} cores",
+                    title = stringResource(R.string.settings_default_cpu),
+                    subtitle = if (settings.defaultCpuCores == 0) stringResource(R.string.label_unlimited)
+                    else stringResource(R.string.label_cores, settings.defaultCpuCores),
                     value = settings.defaultCpuCores.toFloat(),
                     valueRange = 0f..8f,
                     steps = 7,
@@ -111,97 +207,97 @@ fun SettingsScreen(
                 )
                 SwitchSettingsItem(
                     icon = Icons.Outlined.BrightnessHigh,
-                    title = "Keep Screen On",
-                    subtitle = "Prevent screen from sleeping while a VM is running",
+                    title = stringResource(R.string.settings_keep_screen_on),
+                    subtitle = stringResource(R.string.settings_keep_screen_on_desc),
                     checked = settings.keepScreenOn,
                     onCheckedChange = { onSettingsChange(settings.copy(keepScreenOn = it)) }
                 )
             }
 
-            SettingsSection(title = "Display") {
+            SettingsSection(title = stringResource(R.string.settings_display)) {
                 ChoiceSettingsItem(
                     icon = Icons.Outlined.TouchApp,
-                    title = "On-screen buttons",
+                    title = stringResource(R.string.settings_nav_buttons),
                     options = NavButtonsMode.entries,
                     selected = settings.navButtons,
-                    label = { it.label },
-                    description = { it.description },
+                    label = { navButtonLabels.getValue(it) },
+                    description = { navButtonDescriptions.getValue(it) },
                     onSelect = { onSettingsChange(settings.copy(navButtons = it)) },
                 )
                 ChoiceSettingsItem(
                     icon = Icons.Outlined.Fullscreen,
-                    title = "Screen fit",
+                    title = stringResource(R.string.settings_screen_fit),
                     options = ScreenFit.entries,
                     selected = settings.screenFit,
-                    label = { it.label },
-                    description = { it.description },
+                    label = { screenFitLabels.getValue(it) },
+                    description = { screenFitDescriptions.getValue(it) },
                     onSelect = { onSettingsChange(settings.copy(screenFit = it)) },
                 )
                 ChoiceSettingsItem(
                     icon = Icons.Outlined.HighQuality,
-                    title = "Guest resolution",
+                    title = stringResource(R.string.settings_guest_resolution),
                     options = GuestResolution.entries,
                     selected = settings.guestResolution,
-                    label = { it.label },
-                    description = { it.description },
+                    label = { resolutionLabels.getValue(it) },
+                    description = { resolutionDescriptions.getValue(it) },
                     onSelect = { onSettingsChange(settings.copy(guestResolution = it)) },
                 )
                 SwitchSettingsItem(
                     icon = Icons.Outlined.PhoneAndroid,
-                    title = "Avoid camera cutout",
-                    subtitle = "Keep the guest screen below the notch or camera hole",
+                    title = stringResource(R.string.settings_avoid_cutout),
+                    subtitle = stringResource(R.string.settings_avoid_cutout_desc),
                     checked = settings.avoidCutout,
                     onCheckedChange = { onSettingsChange(settings.copy(avoidCutout = it)) }
                 )
                 Text(
-                    "Screen fit and resolution apply the next time an instance starts.",
+                    stringResource(R.string.settings_display_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                 )
             }
 
-            SettingsSection(title = "Apps") {
+            SettingsSection(title = stringResource(R.string.settings_apps)) {
                 NavigateSettingsItem(
                     icon = Icons.Outlined.AddToHomeScreen,
-                    title = "App Shortcuts",
-                    subtitle = "Put an app from an instance on your home screen",
+                    title = stringResource(R.string.settings_app_shortcuts),
+                    subtitle = stringResource(R.string.settings_app_shortcuts_desc),
                     onClick = onOpenShortcuts,
                 )
             }
 
-            SettingsSection(title = "Advanced") {
+            SettingsSection(title = stringResource(R.string.settings_advanced)) {
                 SwitchSettingsItem(
                     icon = Icons.Outlined.Wifi,
-                    title = "Guest internet access",
-                    subtitle = "Give instances a private network behind your phone's connection",
+                    title = stringResource(R.string.settings_guest_network),
+                    subtitle = stringResource(R.string.settings_guest_network_desc),
                     checked = settings.guestNetwork,
                     onCheckedChange = { onSettingsChange(settings.copy(guestNetwork = it)) }
                 )
                 SwitchSettingsItem(
                     icon = Icons.Outlined.Memory,
-                    title = "GPU acceleration (experimental)",
-                    subtitle = "Render rootless instances on your phone's GPU through gfxstream. Takes effect on the next start",
+                    title = stringResource(R.string.settings_gpu),
+                    subtitle = stringResource(R.string.settings_gpu_desc),
                     checked = settings.gpuAcceleration,
                     onCheckedChange = { onSettingsChange(settings.copy(gpuAcceleration = it)) }
                 )
                 SwitchSettingsItem(
                     icon = Icons.Outlined.Code,
-                    title = "Show Technical Info",
-                    subtitle = "Display kernel version, ABI, namespace info on instance cards",
+                    title = stringResource(R.string.settings_tech_info),
+                    subtitle = stringResource(R.string.settings_tech_info_desc),
                     checked = settings.showTechnicalInfo,
                     onCheckedChange = { onSettingsChange(settings.copy(showTechnicalInfo = it)) }
                 )
                 SwitchSettingsItem(
                     icon = Icons.Outlined.AdminPanelSettings,
-                    title = "Allow Rooted Instances",
-                    subtitle = "Enable Magisk / root in VM instances (requires host root)",
+                    title = stringResource(R.string.settings_allow_root),
+                    subtitle = stringResource(R.string.settings_allow_root_desc),
                     checked = settings.allowRootInstances,
                     onCheckedChange = { onSettingsChange(settings.copy(allowRootInstances = it)) }
                 )
             }
 
-            SettingsSection(title = "Shizuku") {
+            SettingsSection(title = stringResource(R.string.settings_shizuku)) {
                 ShizukuSettingsContent(
                     status = shizukuStatus,
                     onRequestPermission = onRequestShizukuPermission,
@@ -210,10 +306,10 @@ fun SettingsScreen(
                 )
             }
 
-            SettingsSection(title = "About") {
+            SettingsSection(title = stringResource(R.string.settings_about)) {
                 NavigateSettingsItem(
                     icon = Icons.Outlined.Info,
-                    title = "About Wayondroid",
+                    title = stringResource(R.string.settings_about_wayondroid),
                     subtitle = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                     onClick = onAboutClick,
                 )
@@ -369,7 +465,7 @@ fun <T> ChoiceSettingsItem(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { open = false }) { Text("Close") } },
+            confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_close)) } },
         )
     }
 }
@@ -419,10 +515,10 @@ fun NavigateSettingsItem(icon: ImageVector, title: String, subtitle: String, onC
 @Composable
 private fun ShizukuSettingsContent(status: ShizukuStatus, onRequestPermission: () -> Unit, probeState: ProbeState, onRunProbe: () -> Unit) {
     val (statusText, statusColor) = when {
-        !status.isInstalled -> "Not installed" to MaterialTheme.colorScheme.onSurfaceVariant
-        !status.isRunning -> "Installed, not running" to MaterialTheme.colorScheme.onSurfaceVariant
-        !status.isGranted -> "Running, permission not granted" to MaterialTheme.colorScheme.error
-        else -> "Connected (uid ${status.serverUid})" to MaterialTheme.colorScheme.primary
+        !status.isInstalled -> stringResource(R.string.settings_status_not_installed) to MaterialTheme.colorScheme.onSurfaceVariant
+        !status.isRunning -> stringResource(R.string.settings_status_not_running) to MaterialTheme.colorScheme.onSurfaceVariant
+        !status.isGranted -> stringResource(R.string.settings_status_no_permission) to MaterialTheme.colorScheme.error
+        else -> stringResource(R.string.settings_status_connected, status.serverUid) to MaterialTheme.colorScheme.primary
     }
 
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -438,28 +534,30 @@ private fun ShizukuSettingsContent(status: ShizukuStatus, onRequestPermission: (
 
         when {
             !status.isInstalled -> Text(
-                "Install Shizuku from shizuku.rikka.app, then enable it via Wireless debugging or root",
+                stringResource(R.string.settings_shizuku_install),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             !status.isRunning -> Text(
-                "Start Shizuku from its own app (Developer options → Wireless debugging, or a root shell)",
+                stringResource(R.string.settings_shizuku_start),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            !status.isGranted -> FilledTonalButton(onClick = onRequestPermission) { Text("Grant permission") }
+            !status.isGranted -> FilledTonalButton(onClick = onRequestPermission) { Text(stringResource(R.string.settings_grant_permission)) }
             else -> {
                 FilledTonalButton(onClick = onRunProbe, enabled = probeState !is ProbeState.Running) {
-                    Text(if (probeState is ProbeState.Running) "Testing…" else "Test namespace access")
+                    Text(stringResource(if (probeState is ProbeState.Running) R.string.settings_testing else R.string.settings_test_namespace))
                 }
                 when (probeState) {
                     is ProbeState.Done -> {
                         val r = probeState.result
+                        val ok = stringResource(R.string.settings_ok)
+                        val unshare = if (r.unshareOk) ok else stringResource(R.string.settings_errno, r.unshareErrno)
+                        val mount = if (r.mountOk) ok else stringResource(R.string.settings_errno, r.mountErrno)
                         val summary = if (r.unshareOk && r.mountOk) {
-                            "This privilege level can set up VM containers without root"
+                            stringResource(R.string.settings_namespace_ok)
                         } else {
-                            "Blocked: unshare ${if (r.unshareOk) "ok" else "errno ${r.unshareErrno}"}, " +
-                                "mount ${if (r.mountOk) "ok" else "errno ${r.mountErrno}"}"
+                            stringResource(R.string.settings_namespace_blocked, unshare, mount)
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(

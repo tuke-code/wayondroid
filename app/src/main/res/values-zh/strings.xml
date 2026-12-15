@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wayondroid</string>
+
+    <!-- Navigation and common actions -->
+    <string name="nav_instances">虚拟机</string>
+    <string name="nav_roms">ROM</string>
+    <string name="nav_settings">设置</string>
+    <string name="action_back">返回</string>
+    <string name="action_close">关闭</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_delete">删除</string>
+    <string name="action_launch">启动</string>
+    <string name="action_stop">停止</string>
+    <string name="action_restore">恢复</string>
+    <string name="action_show_diagnostics">显示诊断</string>
+    <string name="action_hide_diagnostics">隐藏诊断</string>
+    <string name="action_create_snapshot">创建快照</string>
+    <string name="action_view_details">查看详情</string>
+    <string name="action_create_instance">创建虚拟机</string>
+    <string name="action_new_instance">新建虚拟机</string>
+    <string name="action_start_instance">启动虚拟机</string>
+    <string name="label_yes">是</string>
+    <string name="label_no">否</string>
+    <string name="label_enabled">已启用</string>
+    <string name="label_disabled">已禁用</string>
+    <string name="label_none">无</string>
+    <string name="label_unlimited">不限</string>
+    <string name="label_ram_mb">%1$d MB</string>
+    <string name="label_hz">%1$d Hz</string>
+    <string name="label_cores">%1$d 核</string>
+    <string name="label_app_setting">应用设置（%1$s）</string>
+
+    <!-- App language -->
+    <string name="settings_language">语言</string>
+    <string name="app_language">应用语言</string>
+    <string name="language_system">跟随系统</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="language_english">English</string>
+    <string name="language_system_desc">使用手机系统语言</string>
+    <string name="language_chinese_desc">使用简体中文</string>
+    <string name="language_english_desc">使用英文</string>
+
+    <!-- Machine status -->
+    <string name="status_running">运行中</string>
+    <string name="status_stopped">已停止</string>
+    <string name="status_booting">正在启动…</string>
+    <string name="status_error">错误</string>
+    <string name="status_paused">已暂停</string>
+
+    <!-- Home -->
+    <string name="home_empty_title">还没有虚拟机</string>
+    <string name="home_empty_body">创建一台虚拟机开始使用。如果还没有 ROM，请先下载一个。</string>
+
+    <!-- Settings -->
+    <string name="settings_title">设置</string>
+    <string name="settings_appearance">外观</string>
+    <string name="settings_material_you">Material You</string>
+    <string name="settings_material_you_desc">使用壁纸取色的动态配色</string>
+    <string name="settings_vm_defaults">虚拟机默认设置</string>
+    <string name="settings_default_ram">默认内存</string>
+    <string name="settings_default_storage">默认存储</string>
+    <string name="settings_default_cpu">默认 CPU 核心数</string>
+    <string name="settings_keep_screen_on">保持屏幕常亮</string>
+    <string name="settings_keep_screen_on_desc">虚拟机运行时防止屏幕休眠</string>
+    <string name="settings_display">显示</string>
+    <string name="settings_nav_buttons">屏幕导航按钮</string>
+    <string name="settings_screen_fit">屏幕适配</string>
+    <string name="settings_guest_resolution">虚拟机分辨率</string>
+    <string name="settings_avoid_cutout">避开摄像头开孔</string>
+    <string name="settings_avoid_cutout_desc">让虚拟机画面避开刘海或摄像头开孔</string>
+    <string name="settings_display_note">屏幕适配和分辨率会在虚拟机下次启动时生效。</string>
+    <string name="settings_apps">应用</string>
+    <string name="settings_app_shortcuts">应用快捷方式</string>
+    <string name="settings_app_shortcuts_desc">把虚拟机中的应用放到手机桌面</string>
+    <string name="settings_advanced">高级</string>
+    <string name="settings_guest_network">虚拟机网络访问</string>
+    <string name="settings_guest_network_desc">让虚拟机通过手机网络使用独立网络</string>
+    <string name="settings_gpu">GPU 加速（实验性）</string>
+    <string name="settings_gpu_desc">通过 gfxstream 使用手机 GPU 渲染虚拟机。下次启动时生效</string>
+    <string name="settings_tech_info">显示技术信息</string>
+    <string name="settings_tech_info_desc">在虚拟机卡片上显示内核版本、ABI 和命名空间信息</string>
+    <string name="settings_allow_root">允许 Root 虚拟机</string>
+    <string name="settings_allow_root_desc">在虚拟机中启用 Magisk / root（需要手机已 root）</string>
+    <string name="settings_shizuku">Shizuku</string>
+    <string name="settings_status_not_installed">未安装</string>
+    <string name="settings_status_not_running">已安装，未运行</string>
+    <string name="settings_status_no_permission">运行中，未授予权限</string>
+    <string name="settings_status_connected">已连接（uid %1$d）</string>
+    <string name="settings_shizuku_install">请从 shizuku.rikka.app 安装 Shizuku，然后通过无线调试或 root 启用</string>
+    <string name="settings_shizuku_start">请在 Shizuku 应用中启动它（开发者选项 → 无线调试，或 root shell）</string>
+    <string name="settings_grant_permission">授予权限</string>
+    <string name="settings_testing">测试中…</string>
+    <string name="settings_test_namespace">测试命名空间访问</string>
+    <string name="settings_namespace_ok">此权限级别可以在无 root 的情况下创建虚拟机容器</string>
+    <string name="settings_namespace_blocked">受阻：unshare %1$s，mount %2$s</string>
+    <string name="settings_ok">正常</string>
+    <string name="settings_errno">错误码 %1$d</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_about_wayondroid">关于 Wayondroid</string>
+
+    <!-- Display choices -->
+    <string name="nav_hidden">隐藏</string>
+    <string name="nav_hidden_desc">不显示按钮。返回手势会在虚拟机中返回。三指轻触可显示控制按钮。</string>
+    <string name="nav_autohide">轻触显示</string>
+    <string name="nav_autohide_desc">顶部有一个小把手，轻触后按钮会显示几秒。</string>
+    <string name="nav_always">始终显示</string>
+    <string name="nav_always_desc">三个按钮会一直显示在虚拟机画面上方。</string>
+    <string name="screen_fit_fill">铺满屏幕</string>
+    <string name="screen_fit_fill_desc">虚拟机使用手机屏幕比例，画面铺满整个屏幕。</string>
+    <string name="screen_fit_keep">保持 9:16 比例</string>
+    <string name="screen_fit_keep_desc">虚拟机保持经典 9:16 比例，手机更长时会显示黑边。</string>
+    <string name="resolution_native">手机原始分辨率</string>
+    <string name="resolution_native_desc">使用屏幕的每个像素，性能开销最大</string>
+    <string name="resolution_high">高</string>
+    <string name="resolution_high_desc">画面最清晰，CPU 占用最高</string>
+    <string name="resolution_balanced">均衡</string>
+    <string name="resolution_balanced_desc">画质不错，多数手机更流畅</string>
+    <string name="resolution_low">低</string>
+    <string name="resolution_low_desc">速度最快，画面较柔和</string>
+
+    <!-- Create instance -->
+    <string name="create_based_on">基于 %1$s</string>
+    <string name="create_instance_name">虚拟机名称</string>
+    <string name="create_icon">图标</string>
+    <string name="create_ram">内存</string>
+    <string name="create_storage">存储</string>
+    <string name="create_cpu_cores">CPU 核心数</string>
+    <string name="create_enable_root">启用 Root</string>
+    <string name="create_enable_root_desc">在这台虚拟机中启用 Magisk/root</string>
+    <string name="create_preparing">准备中</string>
+    <string name="storage_max_note">最多 %1$s，取决于这台手机的可用空间。磁盘只会在虚拟机实际写入时占用空间。</string>
+    <string name="create_error_not_downloaded">此 ROM 尚未下载。请先在 ROM 页面下载。</string>
+    <string name="create_error_failed">无法创建虚拟机。</string>
+
+    <!-- ROMs -->
+    <string name="roms_title">ROM</string>
+    <string name="roms_available">可用 ROM</string>
+    <string name="roms_android_api">Android %1$s · API %2$d</string>
+    <string name="roms_downloaded">已下载</string>
+    <string name="roms_download">下载 %1$s</string>
+    <string name="roms_downloading">正在下载…</string>
+    <string name="roms_local">本地</string>
+    <string name="roms_qemu">QEMU</string>
+    <string name="roms_incompatible">不兼容</string>
+    <string name="roms_empty_title">没有可用的 ROM</string>
+    <string name="roms_empty_body">请检查网络连接，或使用上方按钮从存储导入 .vrom 文件。</string>
+    <string name="roms_import">从存储导入 .vrom 文件</string>
+
+    <!-- ROM detail -->
+    <string name="rom_fallback">ROM</string>
+    <string name="rom_android_version">Android 版本</string>
+    <string name="rom_api_level">API 级别</string>
+    <string name="rom_size">大小</string>
+    <string name="rom_32bit_support">32 位应用支持</string>
+    <string name="rom_released">发布日期</string>
+    <string name="rom_guest_abis">此设备上可用的虚拟机 ABI</string>
+    <string name="rom_incompatible">此 ROM 与设备的 CPU 架构不兼容。</string>
+    <string name="rom_downloading_pct">正在下载，%1$d%%</string>
+    <string name="rom_download_size">下载（%1$s）</string>
+    <string name="abi_native">原生</string>
+    <string name="abi_qemu">QEMU</string>
+    <string name="abi_unavailable">不可用</string>
+
+    <!-- Instance details -->
+    <string name="instance_fallback">虚拟机</string>
+    <string name="detail_ram">内存</string>
+    <string name="detail_storage">存储</string>
+    <string name="detail_root_access">Root 权限</string>
+    <string name="detail_created">创建时间</string>
+    <string name="detail_last_used">上次使用</string>
+    <string name="delete_instance_title">删除 %1$s？</string>
+    <string name="delete_instance_text">这将删除虚拟机及其存储，且无法撤销。</string>
+    <string name="display_title">显示</string>
+    <string name="display_frame_rate">帧率</string>
+    <string name="display_hz_low">更省电，但不够流畅</string>
+    <string name="display_hz_usual">常规帧率</string>
+    <string name="display_hz_high">更流畅，但更耗电</string>
+    <string name="display_resolution">分辨率</string>
+    <string name="display_follows_settings">跟随设置中的分辨率</string>
+    <string name="display_note">帧率和分辨率会在虚拟机下次启动时生效。</string>
+    <string name="snapshots_title">快照</string>
+    <string name="snapshot_empty">快照会保存虚拟机的磁盘状态，方便以后恢复。</string>
+    <string name="snapshot_restore_title">恢复 %1$s？</string>
+    <string name="snapshot_restore_text">虚拟机的当前磁盘将被此快照替换，且无法撤销。</string>
+    <string name="snapshot_used">已用 %1$s，%2$s</string>
+    <string name="diagnostics_empty">暂无诊断信息。请先启动虚拟机。</string>
+    <string name="cd_delete_snapshot">删除快照</string>
+    <string name="cd_more_options">更多选项</string>
+    <string name="cd_start_named">启动 %1$s</string>
+    <string name="cd_stop_named">停止 %1$s</string>
+    <string name="cd_download_named">下载 %1$s</string>
+    <string name="cd_add_home">添加到主屏幕</string>
+    <string name="cd_reload_apps">重新加载应用列表</string>
+
+    <!-- App shortcuts -->
+    <string name="shortcuts_title">应用快捷方式</string>
+    <string name="shortcuts_create_first">请先创建虚拟机，然后才能将其应用放到手机桌面。</string>
+    <string name="shortcuts_pick_hint">先选择虚拟机，再选择应用。之后点击快捷方式会启动虚拟机并打开该应用。</string>
+    <string name="shortcuts_starting">正在启动虚拟机。启动完成后会在这里显示其应用。</string>
+    <string name="shortcuts_never_started">请先启动这台虚拟机一次，才能列出已安装的应用。</string>
+    <string name="shortcuts_cached">这台虚拟机已停止，当前显示上次的应用列表。快捷方式会自动启动它。</string>
+    <string name="shortcuts_start_refresh">启动以刷新列表</string>
+    <string name="shortcuts_reading">正在读取已安装应用</string>
+    <string name="shortcuts_search">搜索应用</string>
+    <string name="shortcuts_starting_msg">正在启动 %1$s。启动完成后应用列表会更新。</string>
+    <string name="shortcuts_confirm_pin">请在手机桌面上确认添加 %1$s 的快捷方式。</string>
+    <string name="shortcuts_unsupported">你的桌面不支持固定快捷方式。</string>
+    <string name="shortcuts_error_list">无法读取应用列表</string>
+
+    <!-- About -->
+    <string name="about_title">关于 Wayondroid</string>
+    <string name="about_open_source">开源</string>
+    <string name="about_licenses">许可协议</string>
+    <string name="about_licenses_desc">Wayondroid 内置的第三方库</string>
+    <string name="about_version">版本</string>
+    <string name="about_application_id">应用 ID</string>
+    <string name="about_build_type">构建类型</string>
+    <string name="about_debuggable">可调试</string>
+    <string name="about_host_android">主机 Android</string>
+    <string name="about_security_patch">安全补丁</string>
+    <string name="about_unknown">未知</string>
+    <string name="about_build">构建</string>
+    <string name="about_fingerprint">指纹</string>
+    <string name="about_device">设备</string>
+    <string name="about_model">型号</string>
+    <string name="about_soc">SoC</string>
+    <string name="about_soc_unknown">未知（需要 Android 12+）</string>
+    <string name="about_board_hardware">主板 / 硬件</string>
+    <string name="about_bootloader">引导程序</string>
+    <string name="about_cpu_cores">CPU 核心数</string>
+    <string name="about_total_ram">总内存</string>
+    <string name="about_screen">屏幕</string>
+    <string name="about_supported_abis">支持的 ABI</string>
+    <string name="about_64_abis">64 位 ABI</string>
+    <string name="about_32_abis">32 位 ABI</string>
+    <string name="about_aarch32">AArch32 执行</string>
+    <string name="about_native">原生</string>
+    <string name="about_qemu">仅 QEMU</string>
+    <string name="licenses_title">许可协议</string>
+
+    <!-- VM display -->
+    <string name="vm_could_not_start">无法启动 %1$s</string>
+    <string name="vm_not_running">%1$s 未运行</string>
+    <string name="vm_starting">正在启动 %1$s…</string>
+    <string name="vm_back_to_instances">返回虚拟机列表</string>
+    <string name="vm_three_fingers">三指轻触屏幕可显示控制按钮。</string>
+    <string name="vm_home">主页</string>
+    <string name="vm_recents">最近任务</string>
+    <string name="vm_leave">离开并保持运行</string>
+    <string name="vm_stop_instance">停止虚拟机</string>
+    <string name="vm_instance">虚拟机</string>
+    <string name="vm_instance_gone">该虚拟机已不存在</string>
+    <string name="vm_needs_64bit">无 root 引擎需要 64 位手机</string>
+    <string name="vm_start_failed">无法启动虚拟机</string>
+    <string name="vm_stopped_unexpectedly">虚拟机意外停止</string>
+    <string name="vm_last_error">上次错误：%1$s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_running">运行中的虚拟机</string>
+    <string name="notif_channel_running_desc">Wayondroid 虚拟机运行时显示</string>
+    <string name="notif_channel_rom">ROM 下载</string>
+    <string name="notif_channel_rom_desc">ROM 镜像下载进度通知</string>
+    <string name="notif_starting_instance">正在启动虚拟机</string>
+    <string name="notif_one_instance">1 台虚拟机运行中</string>
+    <string name="notif_many_instances">%1$d 台虚拟机运行中</string>
+
+    <!-- Provisioning and repository messages -->
+    <string name="provision_no_manifest">此 ROM 文件缺少 manifest.json</string>
+    <string name="provision_no_system">此 ROM 文件缺少 system.img</string>
+    <string name="provision_no_space">可用存储不足。ROM 需要 %1$d MB，但只剩 %2$d MB。</string>
+    <string name="provision_exists">虚拟机文件夹已存在</string>
+    <string name="provision_mkdir_failed">无法创建虚拟机文件夹</string>
+    <string name="provision_unpacking">正在解压 %1$s</string>
+    <string name="provision_checksum">%1$s 已损坏（校验和不匹配）。请重新下载 ROM。</string>
+    <string name="provision_finish_failed">无法完成写入 %1$s</string>
+    <string name="import_could_not_open">无法打开所选文件</string>
+    <string name="import_invalid">不是有效的 .vrom 文件（缺少或无法读取 manifest.json）</string>
+    <string name="import_description">从设备存储导入</string>
+    <string name="import_failed">无法导入该文件</string>
+    <string name="download_no_space">可用存储不足。此 ROM 需要 %1$d MB，但只剩 %2$d MB。</string>
+    <string name="download_save_failed">无法保存下载的 ROM</string>
+    <string name="download_hash_failed">SHA-256 校验失败：%1$s</string>
+    <string name="download_manifest_missing">压缩包中缺少 manifest.json</string>
+
+    <!-- Snapshot messages -->
+    <string name="snapshot_restore_word">恢复</string>
+    <string name="snapshot_snapshot_word">快照</string>
+    <string name="snapshot_finished">%1$s完成</string>
+    <string name="snapshot_failed">%1$s失败：%2$s</string>
+    <string name="snapshot_creating">正在创建快照</string>
+    <string name="snapshot_restoring">正在恢复 %1$s</string>
+    <string name="shizuku_probe_failed">探测失败</string>
+    <string name="shizuku_not_connected">Shizuku 未连接或未授予权限</string>
+</resources>

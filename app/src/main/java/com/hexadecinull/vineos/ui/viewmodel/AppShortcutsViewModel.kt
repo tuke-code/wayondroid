@@ -1,7 +1,10 @@
 package com.hexadecinull.vineos.ui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hexadecinull.vineos.R
+import com.hexadecinull.vineos.appString
 import com.hexadecinull.vineos.data.models.VMInstance
 import com.hexadecinull.vineos.data.models.VMStatus
 import com.hexadecinull.vineos.data.repository.InstanceRepository
@@ -10,6 +13,7 @@ import com.hexadecinull.vineos.domain.shortcuts.AppShortcutStore
 import com.hexadecinull.vineos.domain.shortcuts.PinResult
 import com.hexadecinull.vineos.helper.GuestApp
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -41,6 +45,7 @@ data class AppShortcutsUiState(
 
 @HiltViewModel
 class AppShortcutsViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val instanceRepo: InstanceRepository,
     private val vmManager: VineVMManager,
     private val store: AppShortcutStore,
@@ -95,7 +100,7 @@ class AppShortcutsViewModel @Inject constructor(
     fun startSelected() {
         val instance = state.value.selected ?: return
         vmManager.startInstance(instance)
-        state.update { it.copy(message = "Starting ${instance.name}. The app list updates when it has booted.") }
+        state.update { it.copy(message = context.appString(R.string.shortcuts_starting_msg, instance.name)) }
     }
 
     fun refresh() {
@@ -109,7 +114,7 @@ class AppShortcutsViewModel @Inject constructor(
                 fetchMissingIcons(instance.id, apps)
             }
             result.onFailure { error ->
-                state.update { it.copy(loading = false, message = error.message ?: "Could not read the app list") }
+                state.update { it.copy(loading = false, message = error.message ?: context.appString(R.string.shortcuts_error_list)) }
             }
         }
     }
@@ -133,8 +138,8 @@ class AppShortcutsViewModel @Inject constructor(
     fun createShortcut(app: GuestApp) {
         val instance = state.value.selected ?: return
         val message = when (store.requestPin(instance, app)) {
-            PinResult.Requested -> "Confirm the shortcut for ${app.label} on your home screen."
-            PinResult.Unsupported -> "Your launcher does not support pinned shortcuts."
+            PinResult.Requested -> context.appString(R.string.shortcuts_confirm_pin, app.label)
+            PinResult.Unsupported -> context.appString(R.string.shortcuts_unsupported)
         }
         state.update { it.copy(message = message) }
     }

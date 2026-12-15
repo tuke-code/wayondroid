@@ -24,9 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.domain.StorageSizing
 import kotlin.math.roundToInt
 
@@ -91,7 +93,7 @@ fun StorageSizePicker(valueMb: Int, maxMb: Int, onValueChange: (Int) -> Unit, mo
             )
         }
         Text(
-            "Up to ${StorageSizing.format(maxMb)}, based on the free space on this phone. The disk only uses space as the guest fills it.",
+            stringResource(R.string.storage_max_note, StorageSizing.format(maxMb)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

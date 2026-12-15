@@ -15,10 +15,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.data.models.AbiCompat
 import com.hexadecinull.vineos.data.models.ROMDownloadState
 import com.hexadecinull.vineos.ui.viewmodel.ROMDetailViewModel
@@ -39,10 +41,10 @@ fun ROMDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(uiState.rom?.displayName ?: "ROM") },
+                title = { Text(uiState.rom?.displayName ?: stringResource(R.string.rom_fallback)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
             )
@@ -67,14 +69,14 @@ fun ROMDetailScreen(
         ) {
             Text(rom.description, style = MaterialTheme.typography.bodyLarge)
 
-            DetailRow("Android version", rom.androidVersion)
-            DetailRow("API level", rom.apiLevel.toString())
-            DetailRow("Size", formatBytes(rom.sizeBytes))
-            DetailRow("32-bit app support", if (rom.has32BitSupport) "Yes" else "No")
-            DetailRow("Released", rom.releaseDate)
+            DetailRow(stringResource(R.string.rom_android_version), rom.androidVersion)
+            DetailRow(stringResource(R.string.rom_api_level), rom.apiLevel.toString())
+            DetailRow(stringResource(R.string.rom_size), formatBytes(rom.sizeBytes))
+            DetailRow(stringResource(R.string.rom_32bit_support), stringResource(if (rom.has32BitSupport) R.string.label_yes else R.string.label_no))
+            DetailRow(stringResource(R.string.rom_released), rom.releaseDate)
 
             Column {
-                Text("Guest ABIs on this device", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.rom_guest_abis), style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(8.dp))
                 rom.supportedAbis.forEach { abi ->
                     val runMode = AbiCompat.hostCanRun(abi, hostAbis)
@@ -84,7 +86,13 @@ fun ROMDetailScreen(
                     ) {
                         Text(abi, style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            runMode.name.lowercase().replaceFirstChar { it.uppercase() },
+                            stringResource(
+                                when (runMode) {
+                                    AbiCompat.RunMode.NATIVE -> R.string.abi_native
+                                    AbiCompat.RunMode.QEMU -> R.string.abi_qemu
+                                    AbiCompat.RunMode.UNAVAILABLE -> R.string.abi_unavailable
+                                },
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = when (runMode) {
@@ -102,17 +110,17 @@ fun ROMDetailScreen(
             val unavailable = uiState.runMode == AbiCompat.RunMode.UNAVAILABLE
             when {
                 unavailable -> Text(
-                    "This ROM isn't compatible with your device's CPU architecture.",
+                    stringResource(R.string.rom_incompatible),
                     color = MaterialTheme.colorScheme.error,
                 )
                 rom.isDownloaded -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedButton(onClick = vm::delete, modifier = Modifier.weight(1f)) {
                         Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Delete")
+                        Text(stringResource(R.string.action_delete))
                     }
                     Button(onClick = { onCreateInstance(rom.id) }, modifier = Modifier.weight(1f)) {
-                        Text("Create Instance")
+                        Text(stringResource(R.string.action_create_instance))
                     }
                 }
                 uiState.progress?.state == ROMDownloadState.DOWNLOADING -> {
@@ -121,12 +129,12 @@ fun ROMDetailScreen(
                         progress = { (uiState.progress?.progressFraction ?: 0f) },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text("Downloading, $pct%", style = MaterialTheme.typography.labelSmall)
+                    Text(stringResource(R.string.rom_downloading_pct, pct), style = MaterialTheme.typography.labelSmall)
                 }
                 else -> Button(onClick = vm::download, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Download (${formatBytes(rom.sizeBytes)})")
+                    Text(stringResource(R.string.rom_download_size, formatBytes(rom.sizeBytes)))
                 }
             }
         }

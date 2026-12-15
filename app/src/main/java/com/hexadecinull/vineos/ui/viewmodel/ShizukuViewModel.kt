@@ -1,11 +1,15 @@
 package com.hexadecinull.vineos.ui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hexadecinull.vineos.R
+import com.hexadecinull.vineos.appString
 import com.hexadecinull.vineos.shizuku.NamespaceProbeResult
 import com.hexadecinull.vineos.shizuku.ShizukuManager
 import com.hexadecinull.vineos.shizuku.ShizukuStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +27,10 @@ sealed interface ProbeState {
 }
 
 @HiltViewModel
-class ShizukuViewModel @Inject constructor(private val shizukuManager: ShizukuManager) : ViewModel() {
+class ShizukuViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val shizukuManager: ShizukuManager,
+) : ViewModel() {
     val status: StateFlow<ShizukuStatus> = shizukuManager.status.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(),
@@ -40,7 +47,7 @@ class ShizukuViewModel @Inject constructor(private val shizukuManager: ShizukuMa
         viewModelScope.launch {
             shizukuManager.probeNamespaceSupport().first().fold(
                 onSuccess = { _probeState.value = ProbeState.Done(it) },
-                onFailure = { _probeState.value = ProbeState.Failed(it.message ?: "Probe failed") },
+                onFailure = { _probeState.value = ProbeState.Failed(it.message ?: context.appString(R.string.shizuku_probe_failed)) },
             )
         }
     }

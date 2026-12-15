@@ -11,8 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.data.models.VMInstance
 import com.hexadecinull.vineos.ui.components.InstanceCard
 
@@ -30,7 +32,7 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Instances") },
+                title = { Text(stringResource(R.string.nav_instances)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background,
                     scrolledContainerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp)
@@ -41,7 +43,7 @@ fun HomeScreen(
             ExtendedFloatingActionButton(
                 onClick = onCreateInstance,
                 icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-                text = { Text("New Instance") },
+                text = { Text(stringResource(R.string.action_new_instance)) },
             )
         },
         modifier = modifier
@@ -97,14 +99,14 @@ private fun HomeEmptyState(onCreateInstance: () -> Unit, modifier: Modifier = Mo
         )
         Spacer(Modifier.height(20.dp))
         Text(
-            text = "No instances yet",
+            text = stringResource(R.string.home_empty_title),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Create a virtual Android instance to get started. Download a ROM first if you haven't already.",
+            text = stringResource(R.string.home_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -113,7 +115,7 @@ private fun HomeEmptyState(onCreateInstance: () -> Unit, modifier: Modifier = Mo
         Button(onClick = onCreateInstance) {
             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Create Instance")
+            Text(stringResource(R.string.action_create_instance))
         }
     }
 }

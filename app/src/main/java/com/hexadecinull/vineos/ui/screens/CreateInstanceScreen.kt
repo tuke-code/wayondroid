@@ -14,10 +14,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.domain.StorageSizing
 import com.hexadecinull.vineos.ui.components.StorageSizePicker
 import com.hexadecinull.vineos.ui.components.rememberMaxStorageMb
@@ -66,10 +68,10 @@ fun CreateInstanceScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("New Instance") },
+                title = { Text(stringResource(R.string.action_new_instance)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
             )
@@ -93,7 +95,7 @@ fun CreateInstanceScreen(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Text(
-                "Based on ${currentRom.displayName}",
+                stringResource(R.string.create_based_on, currentRom.displayName),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -101,13 +103,13 @@ fun CreateInstanceScreen(
             OutlinedTextField(
                 value = name,
                 onValueChange = { vm.instanceName.value = it },
-                label = { Text("Instance name") },
+                label = { Text(stringResource(R.string.create_instance_name)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
 
             Column {
-                Text("Icon", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.create_icon), style = MaterialTheme.typography.labelLarge)
                 Spacer(Modifier.height(8.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(emojiChoices) { choice ->
@@ -127,9 +129,9 @@ fun CreateInstanceScreen(
             }
 
             SliderSetting(
-                label = "RAM",
+                label = stringResource(R.string.create_ram),
                 value = ram,
-                valueLabel = "$ram MB",
+                valueLabel = stringResource(R.string.label_ram_mb, ram),
                 range = 512f..4096f,
                 step = 512,
                 onChange = { vm.selectedRamMb.value = it },
@@ -137,16 +139,16 @@ fun CreateInstanceScreen(
 
             Column {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Storage", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.create_storage), style = MaterialTheme.typography.labelLarge)
                     Text(StorageSizing.format(storage), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 }
                 StorageSizePicker(valueMb = storage, maxMb = maxStorageMb, onValueChange = { vm.selectedStorageMb.value = it })
             }
 
             SliderSetting(
-                label = "CPU Cores",
+                label = stringResource(R.string.create_cpu_cores),
                 value = cpuCores,
-                valueLabel = if (cpuCores == 0) "Unlimited" else "$cpuCores",
+                valueLabel = if (cpuCores == 0) stringResource(R.string.label_unlimited) else "$cpuCores",
                 range = 0f..8f,
                 step = 1,
                 onChange = { vm.selectedCpuCores.value = it },
@@ -159,9 +161,9 @@ fun CreateInstanceScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column {
-                        Text("Enable root", style = MaterialTheme.typography.labelLarge)
+                        Text(stringResource(R.string.create_enable_root), style = MaterialTheme.typography.labelLarge)
                         Text(
-                            "Grants Magisk/root inside this instance",
+                            stringResource(R.string.create_enable_root_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -199,7 +201,7 @@ fun CreateInstanceScreen(
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))
                 }
-                Text("Create Instance")
+                Text(stringResource(R.string.action_create_instance))
             }
         }
     }

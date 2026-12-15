@@ -1,5 +1,6 @@
 package com.hexadecinull.vineos.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -8,6 +9,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.hexadecinull.vineos.R
 
 sealed class Screen(val route: String) {
     // Bottom nav destinations
@@ -36,24 +38,29 @@ sealed class Screen(val route: String) {
     }
 }
 
-data class BottomNavItem(val screen: Screen, val label: String, val selectedIcon: ImageVector, val unselectedIcon: ImageVector)
+data class BottomNavItem(
+    val screen: Screen,
+    @StringRes val labelRes: Int,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector,
+)
 
 val bottomNavItems = listOf(
     BottomNavItem(
         screen = Screen.Home,
-        label = "Instances",
+        labelRes = R.string.nav_instances,
         selectedIcon = Icons.Filled.Home,
         unselectedIcon = Icons.Outlined.Home,
     ),
     BottomNavItem(
         screen = Screen.ROMs,
-        label = "ROMs",
+        labelRes = R.string.nav_roms,
         selectedIcon = Icons.Filled.Storage,
         unselectedIcon = Icons.Outlined.Storage,
     ),
     BottomNavItem(
         screen = Screen.Settings,
-        label = "Settings",
+        labelRes = R.string.nav_settings,
         selectedIcon = Icons.Filled.Settings,
         unselectedIcon = Icons.Outlined.Settings,
     ),

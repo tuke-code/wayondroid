@@ -6,6 +6,8 @@ import android.os.Build
 import android.view.WindowManager
 import androidx.core.content.ContextCompat
 import com.hexadecinull.vineos.BuildConfig
+import com.hexadecinull.vineos.R
+import com.hexadecinull.vineos.appString
 import com.hexadecinull.vineos.data.models.AbiCompat
 import com.hexadecinull.vineos.data.models.GuestResolution
 import com.hexadecinull.vineos.data.models.ROMImage
@@ -128,7 +130,7 @@ class VineVMManager @Inject constructor(
         setStatus(instance.id, VMStatus.BOOTING)
 
         if (isRootless(instance.id) && hostAbis.none { it == "arm64-v8a" || it == "x86_64" }) {
-            return@withLock fail(instance.id, "The rootless engine needs a 64-bit phone")
+            return@withLock fail(instance.id, context.appString(R.string.vm_needs_64bit))
         }
         val engine = helperFor(instance.id)
         val up = engine.connect()
@@ -155,7 +157,7 @@ class VineVMManager @Inject constructor(
             "qemu32=${if (needs32) 1 else 0}",
             timeoutMs = 120_000,
         )
-        if (!reply.ok) fail(instance.id, reply.payload.ifBlank { "The instance could not be started" })
+        if (!reply.ok) fail(instance.id, reply.payload.ifBlank { context.appString(R.string.vm_start_failed) })
     }
 
     fun stopInstance(instance: VMInstance) {
@@ -291,7 +293,7 @@ class VineVMManager @Inject constructor(
 
     suspend fun fetchDiagnostics(instanceId: String): String {
         val lastError = errorFlows[instanceId]?.value
-        val errorLine = if (lastError.isNullOrBlank()) "" else "Last error: $lastError\n\n"
+        val errorLine = if (lastError.isNullOrBlank()) "" else context.appString(R.string.vm_last_error, lastError) + "\n\n"
         val engine = helperFor(instanceId)
         if (engine.isReady && isActive(instanceId)) {
             val reply = engine.request("diag", instanceId)
@@ -330,7 +332,7 @@ class VineVMManager @Inject constructor(
                 val status = statusOf(f.getOrNull(1).orEmpty())
                 if (status == VMStatus.ERROR) {
                     errorFlows.getOrPut(id) { MutableStateFlow(null) }.value =
-                        f.getOrNull(2).orEmpty().ifBlank { "The instance stopped unexpectedly" }
+                        f.getOrNull(2).orEmpty().ifBlank { context.appString(R.string.vm_stopped_unexpectedly) }
                 }
                 setStatus(id, status)
                 when (status) {

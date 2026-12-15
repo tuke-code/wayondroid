@@ -17,10 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.data.models.VMInstance
 import com.hexadecinull.vineos.data.models.VMStatus
 import com.hexadecinull.vineos.ui.theme.*
@@ -121,7 +123,7 @@ fun InstanceCard(
                         ) {
                             Icon(
                                 Icons.Filled.PlayArrow,
-                                contentDescription = "Start ${instance.name}",
+                                contentDescription = stringResource(R.string.cd_start_named, instance.name),
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -137,7 +139,7 @@ fun InstanceCard(
                         ) {
                             Icon(
                                 Icons.Filled.Stop,
-                                contentDescription = "Stop ${instance.name}",
+                                contentDescription = stringResource(R.string.cd_stop_named, instance.name),
                                 tint = MaterialTheme.colorScheme.onErrorContainer,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -153,21 +155,21 @@ fun InstanceCard(
                     ) {
                         Icon(
                             Icons.Filled.MoreVert,
-                            contentDescription = "More options",
+                            contentDescription = stringResource(R.string.cd_more_options),
                             modifier = Modifier.size(20.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                         DropdownMenuItem(
-                            text = { Text("View Details") },
+                            text = { Text(stringResource(R.string.action_view_details)) },
                             onClick = {
                                 showMenu = false
                                 onCardClick(instance)
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                            text = { Text(stringResource(R.string.action_delete), color = MaterialTheme.colorScheme.error) },
                             onClick = {
                                 showMenu = false
                                 onDeleteClick(instance)
@@ -216,10 +218,11 @@ fun VMStatus.toColor(): Color = when (this) {
     VMStatus.PAUSED  -> VineStatusPaused
 }
 
+@Composable
 fun VMStatus.displayName(): String = when (this) {
-    VMStatus.RUNNING -> "Running"
-    VMStatus.STOPPED -> "Stopped"
-    VMStatus.BOOTING -> "Booting…"
-    VMStatus.ERROR   -> "Error"
-    VMStatus.PAUSED  -> "Paused"
+    VMStatus.RUNNING -> stringResource(R.string.status_running)
+    VMStatus.STOPPED -> stringResource(R.string.status_stopped)
+    VMStatus.BOOTING -> stringResource(R.string.status_booting)
+    VMStatus.ERROR   -> stringResource(R.string.status_error)
+    VMStatus.PAUSED  -> stringResource(R.string.status_paused)
 }

@@ -1,12 +1,16 @@
 package com.hexadecinull.vineos.ui.viewmodel
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hexadecinull.vineos.R
+import com.hexadecinull.vineos.appString
 import com.hexadecinull.vineos.data.models.DownloadProgress
 import com.hexadecinull.vineos.data.models.ROMImage
 import com.hexadecinull.vineos.data.repository.ROMRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,7 +28,10 @@ data class ROMsUiState(
 )
 
 @HiltViewModel
-class ROMsViewModel @Inject constructor(private val romRepo: ROMRepository) : ViewModel() {
+class ROMsViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val romRepo: ROMRepository,
+) : ViewModel() {
     private val _importError = MutableStateFlow<String?>(null)
     val importError: StateFlow<String?> = _importError.asStateFlow()
 
@@ -65,7 +72,7 @@ class ROMsViewModel @Inject constructor(private val romRepo: ROMRepository) : Vi
     fun importLocalRom(uri: Uri) {
         viewModelScope.launch {
             romRepo.importLocalRom(uri).onFailure { e ->
-                _importError.value = e.message ?: "Could not import that file"
+                _importError.value = e.message ?: context.appString(R.string.import_failed)
             }
         }
     }

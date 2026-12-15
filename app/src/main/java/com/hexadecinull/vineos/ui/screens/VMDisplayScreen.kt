@@ -52,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -60,6 +61,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.data.models.NavButtonsMode
 import com.hexadecinull.vineos.data.models.ScreenFit
 import com.hexadecinull.vineos.data.models.VMStatus
@@ -178,11 +180,12 @@ private fun StatusOverlay(visible: Boolean, name: String, status: VMStatus, erro
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(32.dp)) {
             val failed = status == VMStatus.ERROR
             val stopped = status == VMStatus.STOPPED
+            val instanceLabel = name.ifBlank { stringResource(R.string.vm_instance) }
             Text(
                 text = when {
-                    failed -> "Could not start ${name.ifBlank { "the instance" }}"
-                    stopped -> "${name.ifBlank { "The instance" }} is not running"
-                    else -> "Starting ${name.ifBlank { "instance" }}…"
+                    failed -> stringResource(R.string.vm_could_not_start, instanceLabel)
+                    stopped -> stringResource(R.string.vm_not_running, instanceLabel)
+                    else -> stringResource(R.string.vm_starting, instanceLabel)
                 },
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.White,
@@ -199,11 +202,11 @@ private fun StatusOverlay(visible: Boolean, name: String, status: VMStatus, erro
             }
             if (failed || stopped) {
                 Spacer(Modifier.height(20.dp))
-                Button(onClick = onClose) { Text("Back to instances") }
+                Button(onClick = onClose) { Text(stringResource(R.string.vm_back_to_instances)) }
             } else if (showHint) {
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    "Touch the screen with three fingers to show the controls.",
+                    stringResource(R.string.vm_three_fingers),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White.copy(alpha = 0.6f),
                     textAlign = TextAlign.Center,
@@ -300,15 +303,15 @@ private fun GuestControls(
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ControlButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+        ControlButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back)) }
         Spacer(Modifier.width(12.dp))
-        ControlButton(onHome) { Icon(Icons.Filled.Home, contentDescription = "Home") }
+        ControlButton(onHome) { Icon(Icons.Filled.Home, contentDescription = stringResource(R.string.vm_home)) }
         Spacer(Modifier.width(12.dp))
-        ControlButton(onRecents) { Icon(Icons.Filled.Square, contentDescription = "Recents") }
+        ControlButton(onRecents) { Icon(Icons.Filled.Square, contentDescription = stringResource(R.string.vm_recents)) }
         Spacer(Modifier.width(12.dp))
-        ControlButton(onExit) { Icon(Icons.Filled.Close, contentDescription = "Leave, keep running") }
+        ControlButton(onExit) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.vm_leave)) }
         Spacer(Modifier.width(12.dp))
-        ControlButton(onStop) { Icon(Icons.Filled.PowerSettingsNew, contentDescription = "Stop instance") }
+        ControlButton(onStop) { Icon(Icons.Filled.PowerSettingsNew, contentDescription = stringResource(R.string.vm_stop_instance)) }
     }
 }
 

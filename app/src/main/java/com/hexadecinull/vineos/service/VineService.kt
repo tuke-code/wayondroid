@@ -12,7 +12,9 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.hexadecinull.vineos.MainActivity
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.VineApplication.Companion.CHANNEL_VM_RUNNING
+import com.hexadecinull.vineos.appString
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -40,9 +42,9 @@ class VineService : Service() {
 
         fun buildNotification(context: Context, runningCount: Int): Notification {
             val contentText = when (runningCount) {
-                0 -> "Starting an instance"
-                1 -> "1 instance running"
-                else -> "$runningCount instances running"
+                0 -> context.appString(R.string.notif_starting_instance)
+                1 -> context.appString(R.string.notif_one_instance)
+                else -> context.appString(R.string.notif_many_instances, runningCount)
             }
             val openAppIntent = PendingIntent.getActivity(
                 context,

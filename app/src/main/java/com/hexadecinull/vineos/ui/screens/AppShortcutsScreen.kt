@@ -39,10 +39,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.data.models.VMInstance
 import com.hexadecinull.vineos.data.models.VMStatus
 import com.hexadecinull.vineos.helper.GuestApp
@@ -66,16 +68,16 @@ fun AppShortcutsScreen(onBack: () -> Unit, modifier: Modifier = Modifier, vm: Ap
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(selected?.name ?: "App Shortcuts") },
+                title = { Text(selected?.name ?: stringResource(R.string.shortcuts_title)) },
                 navigationIcon = {
                     IconButton(onClick = { if (selected != null) vm.closeInstance() else onBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 actions = {
                     if (selected != null && state.status == VMStatus.RUNNING) {
                         IconButton(onClick = vm::refresh, enabled = !state.loading) {
-                            Icon(Icons.Filled.Refresh, contentDescription = "Reload the app list")
+                            Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.cd_reload_apps))
                         }
                     }
                 },
@@ -99,7 +101,7 @@ private fun InstancePicker(instances: List<VMInstance>, onPick: (VMInstance) -> 
     if (instances.isEmpty()) {
         Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
             Text(
-                "Create an instance first. Then you can put its apps on your home screen.",
+                stringResource(R.string.shortcuts_create_first),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -109,7 +111,7 @@ private fun InstancePicker(instances: List<VMInstance>, onPick: (VMInstance) -> 
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             Text(
-                "Pick an instance, then pick an app. Tapping the shortcut later starts the instance and opens the app.",
+                stringResource(R.string.shortcuts_pick_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -136,17 +138,19 @@ private fun AppPicker(state: AppShortcutsUiState, onQuery: (String) -> Unit, onS
         if (!running) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    when {
-                        starting -> "Starting the instance. Its apps will show up here once it has booted."
-                        state.apps.isEmpty() -> "Start this instance once so its installed apps can be listed."
-                        else -> "This instance is stopped, so this is the list from last time. A shortcut starts it automatically."
-                    },
+                    stringResource(
+                        when {
+                            starting -> R.string.shortcuts_starting
+                            state.apps.isEmpty() -> R.string.shortcuts_never_started
+                            else -> R.string.shortcuts_cached
+                        },
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (!starting) {
                     Button(onClick = onStart) {
-                        Text(if (state.apps.isEmpty()) "Start instance" else "Start to refresh the list")
+                        Text(stringResource(if (state.apps.isEmpty()) R.string.action_start_instance else R.string.shortcuts_start_refresh))
                     }
                 }
             }
@@ -158,14 +162,14 @@ private fun AppPicker(state: AppShortcutsUiState, onQuery: (String) -> Unit, onS
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                Text("Reading installed apps", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.shortcuts_reading), style = MaterialTheme.typography.bodyMedium)
             }
         }
         if (state.apps.isNotEmpty()) {
             OutlinedTextField(
                 value = state.query,
                 onValueChange = onQuery,
-                label = { Text("Search apps") },
+                label = { Text(stringResource(R.string.shortcuts_search)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             )
@@ -175,7 +179,7 @@ private fun AppPicker(state: AppShortcutsUiState, onQuery: (String) -> Unit, onS
                         headlineContent = { Text(app.label) },
                         supportingContent = { Text(app.packageName, style = MaterialTheme.typography.bodySmall) },
                         leadingContent = { AppIcon(state.icons[app.packageName]) },
-                        trailingContent = { Icon(Icons.Outlined.AddToHomeScreen, contentDescription = "Add to home screen") },
+                        trailingContent = { Icon(Icons.Outlined.AddToHomeScreen, contentDescription = stringResource(R.string.cd_add_home)) },
                         modifier = Modifier.clickable { onPick(app) },
                     )
                 }

@@ -1,7 +1,10 @@
 package com.hexadecinull.vineos.ui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hexadecinull.vineos.R
+import com.hexadecinull.vineos.appString
 import com.hexadecinull.vineos.data.models.ROMImage
 import com.hexadecinull.vineos.data.models.VMInstance
 import com.hexadecinull.vineos.data.models.VMStatus
@@ -11,6 +14,7 @@ import com.hexadecinull.vineos.data.repository.ROMRepository
 import com.hexadecinull.vineos.domain.InstanceProvisioner
 import com.hexadecinull.vineos.domain.StorageSizing
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.util.UUID
 import javax.inject.Inject
@@ -26,7 +30,7 @@ import kotlinx.coroutines.launch
 sealed class CreateInstanceState {
     data object Idle : CreateInstanceState()
 
-    data class Creating(val progress: Float = 0f, val step: String = "Preparing") : CreateInstanceState()
+    data class Creating(val progress: Float = 0f, val step: String = "") : CreateInstanceState()
 
     data class Success(val instanceId: String) : CreateInstanceState()
 
@@ -35,6 +39,7 @@ sealed class CreateInstanceState {
 
 @HiltViewModel
 class CreateInstanceViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val instanceRepo: InstanceRepository,
     private val romRepo: ROMRepository,
     private val prefs: AppPreferences,
@@ -80,10 +85,10 @@ class CreateInstanceViewModel @Inject constructor(
         if (stateFlow.value is CreateInstanceState.Creating) return
         val romFile = selectedRom.localPath?.let { File(it) }?.takeIf { it.isFile }
         if (romFile == null) {
-            stateFlow.value = CreateInstanceState.Error("This ROM is not downloaded yet. Download it from the ROMs tab first.")
+            stateFlow.value = CreateInstanceState.Error(context.appString(R.string.create_error_not_downloaded))
             return
         }
-        stateFlow.value = CreateInstanceState.Creating()
+        stateFlow.value = CreateInstanceState.Creating(step = context.appString(R.string.create_preparing))
 
         viewModelScope.launch {
             val instanceId = UUID.randomUUID().toString()
@@ -92,7 +97,7 @@ class CreateInstanceViewModel @Inject constructor(
                 stateFlow.value = CreateInstanceState.Creating(progress.fraction, progress.step)
             }
             result.onFailure { error ->
-                stateFlow.value = CreateInstanceState.Error(error.message ?: "Could not create the instance.")
+                stateFlow.value = CreateInstanceState.Error(error.message ?: context.appString(R.string.create_error_failed))
             }
             result.onSuccess { dir ->
                 val instance = VMInstance(

@@ -2,6 +2,8 @@ package com.hexadecinull.vineos.domain
 
 import android.content.Context
 import android.os.StatFs
+import com.hexadecinull.vineos.R
+import com.hexadecinull.vineos.appString
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
@@ -50,19 +52,24 @@ class InstanceProvisioner @Inject constructor(@ApplicationContext private val co
             val dir = instanceDir(instanceId)
             try {
                 ZipFile(vrom).use { zip ->
-                    val manifestEntry = zip.getEntry(MANIFEST) ?: throw IOException("This ROM file has no manifest.json")
+                    val manifestEntry = zip.getEntry(MANIFEST)
+                        ?: throw IOException(context.appString(R.string.provision_no_manifest))
                     val manifestText = zip.getInputStream(manifestEntry).bufferedReader().use { it.readText() }
                     val manifest = VromManifest.parse(manifestText)
 
                     val wanted = PAYLOAD.mapNotNull { name -> zip.getEntry(name)?.let { name to it } }
-                    if (wanted.none { it.first == "system.img" }) throw IOException("This ROM file has no system.img")
+                    if (wanted.none { it.first == "system.img" }) {
+                        throw IOException(context.appString(R.string.provision_no_system))
+                    }
                     val total = wanted.sumOf { it.second.size.coerceAtLeast(0L) }
                     val free = StatFs(instancesDir.path).availableBytes
                     if (free < total + SAFETY_BYTES) {
-                        throw IOException("Not enough free storage. The ROM needs ${total / MB} MB and only ${free / MB} MB are free.")
+                        throw IOException(
+                            context.appString(R.string.provision_no_space, total / MB, free / MB),
+                        )
                     }
-                    if (dir.exists()) throw IOException("The instance folder already exists")
-                    if (!dir.mkdirs()) throw IOException("Could not create the instance folder")
+                    if (dir.exists()) throw IOException(context.appString(R.string.provision_exists))
+                    if (!dir.mkdirs()) throw IOException(context.appString(R.string.provision_mkdir_failed))
 
                     File(dir, MANIFEST).writeText(manifestText)
                     var done = 0L
@@ -82,7 +89,12 @@ class InstanceProvisioner @Inject constructor(@ApplicationContext private val co
                                     done += n
                                     if (done - lastReport >= REPORT_STEP || done == total) {
                                         lastReport = done
-                                        onProgress(ProvisionProgress(if (total > 0) done.toFloat() / total else 1f, "Unpacking $name"))
+                                        onProgress(
+                                            ProvisionProgress(
+                                                if (total > 0) done.toFloat() / total else 1f,
+                                                context.appString(R.string.provision_unpacking, name),
+                                            ),
+                                        )
                                         ensureActive()
                                     }
                                 }
@@ -91,9 +103,9 @@ class InstanceProvisioner @Inject constructor(@ApplicationContext private val co
                         val expected = manifest.sha256[name]
                         val actual = digest.digest().joinToString("") { "%02x".format(it) }
                         if (expected != null && !actual.equals(expected, ignoreCase = true)) {
-                            throw IOException("$name is damaged (checksum mismatch). Download the ROM again.")
+                            throw IOException(context.appString(R.string.provision_checksum, name))
                         }
-                        if (!tmp.renameTo(target)) throw IOException("Could not finish writing $name")
+                        if (!tmp.renameTo(target)) throw IOException(context.appString(R.string.provision_finish_failed, name))
                     }
                 }
                 Result.success(dir)

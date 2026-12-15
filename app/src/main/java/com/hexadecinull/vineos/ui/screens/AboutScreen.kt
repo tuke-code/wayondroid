@@ -9,8 +9,10 @@ import androidx.compose.material.icons.outlined.Article
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.ui.viewmodel.AboutInfoSection
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -19,10 +21,10 @@ fun AboutScreen(sections: List<AboutInfoSection>, onBack: () -> Unit, onLicenses
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("About Wayondroid") },
+                title = { Text(stringResource(R.string.about_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -47,11 +49,11 @@ fun AboutScreen(sections: List<AboutInfoSection>, onBack: () -> Unit, onLicenses
                 }
             }
 
-            SettingsSection(title = "Open Source") {
+            SettingsSection(title = stringResource(R.string.about_open_source)) {
                 NavigateSettingsItem(
                     icon = Icons.Outlined.Article,
-                    title = "Licenses",
-                    subtitle = "Third-party libraries bundled with Wayondroid",
+                    title = stringResource(R.string.about_licenses),
+                    subtitle = stringResource(R.string.about_licenses_desc),
                     onClick = onLicenses,
                 )
             }

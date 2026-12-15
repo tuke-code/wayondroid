@@ -1,4 +1,295 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Wayondroid</string>
+
+    <!-- Navigation and common actions -->
+    <string name="nav_instances">Instances</string>
+    <string name="nav_roms">ROMs</string>
+    <string name="nav_settings">Settings</string>
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_launch">Launch</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_show_diagnostics">Show diagnostics</string>
+    <string name="action_hide_diagnostics">Hide diagnostics</string>
+    <string name="action_create_snapshot">Create snapshot</string>
+    <string name="action_view_details">View Details</string>
+    <string name="action_create_instance">Create Instance</string>
+    <string name="action_new_instance">New Instance</string>
+    <string name="action_start_instance">Start instance</string>
+    <string name="label_yes">Yes</string>
+    <string name="label_no">No</string>
+    <string name="label_enabled">Enabled</string>
+    <string name="label_disabled">Disabled</string>
+    <string name="label_none">None</string>
+    <string name="label_unlimited">Unlimited</string>
+    <string name="label_ram_mb">%1$d MB</string>
+    <string name="label_hz">%1$d Hz</string>
+    <string name="label_cores">%1$d cores</string>
+    <string name="label_app_setting">App setting (%1$s)</string>
+
+    <!-- App language -->
+    <string name="settings_language">Language</string>
+    <string name="app_language">App language</string>
+    <string name="language_system">Follow system</string>
+    <string name="language_chinese">简体中文</string>
+    <string name="language_english">English</string>
+    <string name="language_system_desc">Use the phone\'s language</string>
+    <string name="language_chinese_desc">Use Simplified Chinese</string>
+    <string name="language_english_desc">Use English</string>
+
+    <!-- Machine status -->
+    <string name="status_running">Running</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_booting">Booting…</string>
+    <string name="status_error">Error</string>
+    <string name="status_paused">Paused</string>
+
+    <!-- Home -->
+    <string name="home_empty_title">No instances yet</string>
+    <string name="home_empty_body">Create a virtual Android instance to get started. Download a ROM first if you haven\'t already.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_material_you">Material You</string>
+    <string name="settings_material_you_desc">Use wallpaper-based dynamic colors</string>
+    <string name="settings_vm_defaults">VM Defaults</string>
+    <string name="settings_default_ram">Default RAM</string>
+    <string name="settings_default_storage">Default Storage</string>
+    <string name="settings_default_cpu">Default CPU Cores</string>
+    <string name="settings_keep_screen_on">Keep Screen On</string>
+    <string name="settings_keep_screen_on_desc">Prevent screen from sleeping while a VM is running</string>
+    <string name="settings_display">Display</string>
+    <string name="settings_nav_buttons">On-screen buttons</string>
+    <string name="settings_screen_fit">Screen fit</string>
+    <string name="settings_guest_resolution">Guest resolution</string>
+    <string name="settings_avoid_cutout">Avoid camera cutout</string>
+    <string name="settings_avoid_cutout_desc">Keep the guest screen below the notch or camera hole</string>
+    <string name="settings_display_note">Screen fit and resolution apply the next time an instance starts.</string>
+    <string name="settings_apps">Apps</string>
+    <string name="settings_app_shortcuts">App Shortcuts</string>
+    <string name="settings_app_shortcuts_desc">Put an app from an instance on your home screen</string>
+    <string name="settings_advanced">Advanced</string>
+    <string name="settings_guest_network">Guest internet access</string>
+    <string name="settings_guest_network_desc">Give instances a private network behind your phone\'s connection</string>
+    <string name="settings_gpu">GPU acceleration (experimental)</string>
+    <string name="settings_gpu_desc">Render rootless instances on your phone\'s GPU through gfxstream. Takes effect on the next start</string>
+    <string name="settings_tech_info">Show Technical Info</string>
+    <string name="settings_tech_info_desc">Display kernel version, ABI, namespace info on instance cards</string>
+    <string name="settings_allow_root">Allow Rooted Instances</string>
+    <string name="settings_allow_root_desc">Enable Magisk / root in VM instances (requires host root)</string>
+    <string name="settings_shizuku">Shizuku</string>
+    <string name="settings_status_not_installed">Not installed</string>
+    <string name="settings_status_not_running">Installed, not running</string>
+    <string name="settings_status_no_permission">Running, permission not granted</string>
+    <string name="settings_status_connected">Connected (uid %1$d)</string>
+    <string name="settings_shizuku_install">Install Shizuku from shizuku.rikka.app, then enable it via Wireless debugging or root</string>
+    <string name="settings_shizuku_start">Start Shizuku from its own app (Developer options → Wireless debugging, or a root shell)</string>
+    <string name="settings_grant_permission">Grant permission</string>
+    <string name="settings_testing">Testing…</string>
+    <string name="settings_test_namespace">Test namespace access</string>
+    <string name="settings_namespace_ok">This privilege level can set up VM containers without root</string>
+    <string name="settings_namespace_blocked">Blocked: unshare %1$s, mount %2$s</string>
+    <string name="settings_ok">ok</string>
+    <string name="settings_errno">errno %1$d</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_wayondroid">About Wayondroid</string>
+
+    <!-- Display choices -->
+    <string name="nav_hidden">Hidden</string>
+    <string name="nav_hidden_desc">No buttons. The back gesture goes back in the guest. Tap with three fingers to show the controls.</string>
+    <string name="nav_autohide">Tap to show</string>
+    <string name="nav_autohide_desc">A small handle at the top. Tap it to show the buttons for a few seconds.</string>
+    <string name="nav_always">Always visible</string>
+    <string name="nav_always_desc">The three buttons stay on top of the guest screen.</string>
+    <string name="screen_fit_fill">Fill the whole screen</string>
+    <string name="screen_fit_fill_desc">The guest gets your phone\'s screen shape, so it fills the display edge to edge.</string>
+    <string name="screen_fit_keep">Keep 9:16 shape</string>
+    <string name="screen_fit_keep_desc">The guest keeps a classic 9:16 shape, with black bars when your phone is taller.</string>
+    <string name="resolution_native">Phone\'s own</string>
+    <string name="resolution_native_desc">Every pixel of your screen, the heaviest</string>
+    <string name="resolution_high">High</string>
+    <string name="resolution_high_desc">Sharpest picture, uses the most CPU</string>
+    <string name="resolution_balanced">Balanced</string>
+    <string name="resolution_balanced_desc">Good picture, smoother on most phones</string>
+    <string name="resolution_low">Low</string>
+    <string name="resolution_low_desc">Fastest, softer picture</string>
+
+    <!-- Create instance -->
+    <string name="create_based_on">Based on %1$s</string>
+    <string name="create_instance_name">Instance name</string>
+    <string name="create_icon">Icon</string>
+    <string name="create_ram">RAM</string>
+    <string name="create_storage">Storage</string>
+    <string name="create_cpu_cores">CPU Cores</string>
+    <string name="create_enable_root">Enable root</string>
+    <string name="create_enable_root_desc">Grants Magisk/root inside this instance</string>
+    <string name="create_preparing">Preparing</string>
+    <string name="storage_max_note">Up to %1$s, based on the free space on this phone. The disk only uses space as the guest fills it.</string>
+    <string name="create_error_not_downloaded">This ROM is not downloaded yet. Download it from the ROMs tab first.</string>
+    <string name="create_error_failed">Could not create the instance.</string>
+
+    <!-- ROMs -->
+    <string name="roms_title">ROMs</string>
+    <string name="roms_available">Available ROMs</string>
+    <string name="roms_android_api">Android %1$s · API %2$d</string>
+    <string name="roms_downloaded">Downloaded</string>
+    <string name="roms_download">Download %1$s</string>
+    <string name="roms_downloading">Downloading…</string>
+    <string name="roms_local">Local</string>
+    <string name="roms_qemu">QEMU</string>
+    <string name="roms_incompatible">Incompatible</string>
+    <string name="roms_empty_title">No ROMs available</string>
+    <string name="roms_empty_body">Check your internet connection, or import a .vrom file from storage using the button above.</string>
+    <string name="roms_import">Import a .vrom file from storage</string>
+
+    <!-- ROM detail -->
+    <string name="rom_fallback">ROM</string>
+    <string name="rom_android_version">Android version</string>
+    <string name="rom_api_level">API level</string>
+    <string name="rom_size">Size</string>
+    <string name="rom_32bit_support">32-bit app support</string>
+    <string name="rom_released">Released</string>
+    <string name="rom_guest_abis">Guest ABIs on this device</string>
+    <string name="rom_incompatible">This ROM isn\'t compatible with your device\'s CPU architecture.</string>
+    <string name="rom_downloading_pct">Downloading, %1$d%%</string>
+    <string name="rom_download_size">Download (%1$s)</string>
+    <string name="abi_native">Native</string>
+    <string name="abi_qemu">QEMU</string>
+    <string name="abi_unavailable">Unavailable</string>
+
+    <!-- Instance details -->
+    <string name="instance_fallback">Instance</string>
+    <string name="detail_ram">RAM</string>
+    <string name="detail_storage">Storage</string>
+    <string name="detail_root_access">Root access</string>
+    <string name="detail_created">Created</string>
+    <string name="detail_last_used">Last used</string>
+    <string name="delete_instance_title">Delete %1$s?</string>
+    <string name="delete_instance_text">This removes the instance and its storage. This can\'t be undone.</string>
+    <string name="display_title">Display</string>
+    <string name="display_frame_rate">Frame rate</string>
+    <string name="display_hz_low">Saves battery, less smooth</string>
+    <string name="display_hz_usual">The usual rate</string>
+    <string name="display_hz_high">Smoother, uses more power</string>
+    <string name="display_resolution">Resolution</string>
+    <string name="display_follows_settings">Follows the resolution in Settings</string>
+    <string name="display_note">Frame rate and resolution apply the next time the instance starts.</string>
+    <string name="snapshots_title">Snapshots</string>
+    <string name="snapshot_empty">A snapshot saves the instance\'s disk so you can go back to it later.</string>
+    <string name="snapshot_restore_title">Restore %1$s?</string>
+    <string name="snapshot_restore_text">The instance\'s current disk is replaced by this snapshot. This can\'t be undone.</string>
+    <string name="snapshot_used">%1$s used, %2$s</string>
+    <string name="diagnostics_empty">No diagnostics available. Launch the instance first.</string>
+    <string name="cd_delete_snapshot">Delete snapshot</string>
+    <string name="cd_more_options">More options</string>
+    <string name="cd_start_named">Start %1$s</string>
+    <string name="cd_stop_named">Stop %1$s</string>
+    <string name="cd_download_named">Download %1$s</string>
+    <string name="cd_add_home">Add to home screen</string>
+    <string name="cd_reload_apps">Reload the app list</string>
+
+    <!-- App shortcuts -->
+    <string name="shortcuts_title">App Shortcuts</string>
+    <string name="shortcuts_create_first">Create an instance first. Then you can put its apps on your home screen.</string>
+    <string name="shortcuts_pick_hint">Pick an instance, then pick an app. Tapping the shortcut later starts the instance and opens the app.</string>
+    <string name="shortcuts_starting">Starting the instance. Its apps will show up here once it has booted.</string>
+    <string name="shortcuts_never_started">Start this instance once so its installed apps can be listed.</string>
+    <string name="shortcuts_cached">This instance is stopped, so this is the list from last time. A shortcut starts it automatically.</string>
+    <string name="shortcuts_start_refresh">Start to refresh the list</string>
+    <string name="shortcuts_reading">Reading installed apps</string>
+    <string name="shortcuts_search">Search apps</string>
+    <string name="shortcuts_starting_msg">Starting %1$s. The app list updates when it has booted.</string>
+    <string name="shortcuts_confirm_pin">Confirm the shortcut for %1$s on your home screen.</string>
+    <string name="shortcuts_unsupported">Your launcher does not support pinned shortcuts.</string>
+    <string name="shortcuts_error_list">Could not read the app list</string>
+
+    <!-- About -->
+    <string name="about_title">About Wayondroid</string>
+    <string name="about_open_source">Open Source</string>
+    <string name="about_licenses">Licenses</string>
+    <string name="about_licenses_desc">Third-party libraries bundled with Wayondroid</string>
+    <string name="about_version">Version</string>
+    <string name="about_application_id">Application ID</string>
+    <string name="about_build_type">Build type</string>
+    <string name="about_debuggable">debuggable</string>
+    <string name="about_host_android">Host Android</string>
+    <string name="about_security_patch">Security patch</string>
+    <string name="about_unknown">Unknown</string>
+    <string name="about_build">Build</string>
+    <string name="about_fingerprint">Fingerprint</string>
+    <string name="about_device">Device</string>
+    <string name="about_model">Model</string>
+    <string name="about_soc">SoC</string>
+    <string name="about_soc_unknown">Unknown (needs Android 12+)</string>
+    <string name="about_board_hardware">Board / hardware</string>
+    <string name="about_bootloader">Bootloader</string>
+    <string name="about_cpu_cores">CPU cores</string>
+    <string name="about_total_ram">Total RAM</string>
+    <string name="about_screen">Screen</string>
+    <string name="about_supported_abis">Supported ABIs</string>
+    <string name="about_64_abis">64-bit ABIs</string>
+    <string name="about_32_abis">32-bit ABIs</string>
+    <string name="about_aarch32">AArch32 execution</string>
+    <string name="about_native">Native</string>
+    <string name="about_qemu">QEMU only</string>
+    <string name="licenses_title">Licenses</string>
+
+    <!-- VM display -->
+    <string name="vm_could_not_start">Could not start %1$s</string>
+    <string name="vm_not_running">%1$s is not running</string>
+    <string name="vm_starting">Starting %1$s…</string>
+    <string name="vm_back_to_instances">Back to instances</string>
+    <string name="vm_three_fingers">Touch the screen with three fingers to show the controls.</string>
+    <string name="vm_home">Home</string>
+    <string name="vm_recents">Recents</string>
+    <string name="vm_leave">Leave, keep running</string>
+    <string name="vm_stop_instance">Stop instance</string>
+    <string name="vm_instance">the instance</string>
+    <string name="vm_instance_gone">That instance no longer exists</string>
+    <string name="vm_needs_64bit">The rootless engine needs a 64-bit phone</string>
+    <string name="vm_start_failed">The instance could not be started</string>
+    <string name="vm_stopped_unexpectedly">The instance stopped unexpectedly</string>
+    <string name="vm_last_error">Last error: %1$s</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_running">Running VMs</string>
+    <string name="notif_channel_running_desc">Shown while a Wayondroid virtual machine is active</string>
+    <string name="notif_channel_rom">ROM Downloads</string>
+    <string name="notif_channel_rom_desc">Progress notifications for ROM image downloads</string>
+    <string name="notif_starting_instance">Starting an instance</string>
+    <string name="notif_one_instance">1 instance running</string>
+    <string name="notif_many_instances">%1$d instances running</string>
+
+    <!-- Provisioning and repository messages -->
+    <string name="provision_no_manifest">This ROM file has no manifest.json</string>
+    <string name="provision_no_system">This ROM file has no system.img</string>
+    <string name="provision_no_space">Not enough free storage. The ROM needs %1$d MB and only %2$d MB are free.</string>
+    <string name="provision_exists">The instance folder already exists</string>
+    <string name="provision_mkdir_failed">Could not create the instance folder</string>
+    <string name="provision_unpacking">Unpacking %1$s</string>
+    <string name="provision_checksum">%1$s is damaged (checksum mismatch). Download the ROM again.</string>
+    <string name="provision_finish_failed">Could not finish writing %1$s</string>
+    <string name="import_could_not_open">Could not open the selected file</string>
+    <string name="import_invalid">Not a valid .vrom file (missing or unreadable manifest.json)</string>
+    <string name="import_description">Imported from device storage</string>
+    <string name="import_failed">Could not import that file</string>
+    <string name="download_no_space">Not enough free storage. This ROM needs %1$d MB and %2$d MB are free.</string>
+    <string name="download_save_failed">Could not save the downloaded ROM</string>
+    <string name="download_hash_failed">SHA-256 verification failed for %1$s</string>
+    <string name="download_manifest_missing">manifest.json not found in archive</string>
+
+    <!-- Snapshot messages -->
+    <string name="snapshot_restore_word">Restore</string>
+    <string name="snapshot_snapshot_word">Snapshot</string>
+    <string name="snapshot_finished">%1$s finished</string>
+    <string name="snapshot_failed">%1$s failed: %2$s</string>
+    <string name="snapshot_creating">Creating a snapshot</string>
+    <string name="snapshot_restoring">Restoring %1$s</string>
+    <string name="shizuku_probe_failed">Probe failed</string>
+    <string name="shizuku_not_connected">Shizuku is not connected or not granted</string>
 </resources>

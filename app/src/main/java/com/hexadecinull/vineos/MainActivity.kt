@@ -1,5 +1,6 @@
 package com.hexadecinull.vineos
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -70,6 +72,10 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var shortcutLauncher: ShortcutLauncher
 
     private var pendingRoute by mutableStateOf<String?>(null)
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(newBase))
+    }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean =
         GuestKeys.handler?.invoke(event) == true || super.dispatchKeyEvent(event)
@@ -119,7 +125,7 @@ class MainActivity : ComponentActivity() {
             if (route != null) {
                 pendingRoute = route
             } else {
-                Toast.makeText(this@MainActivity, "That instance no longer exists", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@MainActivity, appString(R.string.vm_instance_gone), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -302,10 +308,11 @@ private fun VineBottomNavBar(navController: NavController) {
 
     NavigationBar {
         bottomNavItems.forEach { item ->
+            val label = stringResource(item.labelRes)
             val selected = current?.hierarchy?.any { it.route == item.screen.route } == true
             NavigationBarItem(
-                icon = { Icon(if (selected) item.selectedIcon else item.unselectedIcon, item.label) },
-                label = { Text(item.label) },
+                icon = { Icon(if (selected) item.selectedIcon else item.unselectedIcon, label) },
+                label = { Text(label) },
                 selected = selected,
                 onClick = {
                     navController.navigate(item.screen.route) {

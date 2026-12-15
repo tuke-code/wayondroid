@@ -1,7 +1,10 @@
 package com.hexadecinull.vineos.ui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.hexadecinull.vineos.R
+import com.hexadecinull.vineos.appString
 import com.hexadecinull.vineos.data.models.GuestResolution
 import com.hexadecinull.vineos.data.models.VMInstance
 import com.hexadecinull.vineos.data.models.VMStatus
@@ -10,6 +13,7 @@ import com.hexadecinull.vineos.data.repository.InstanceRepository
 import com.hexadecinull.vineos.domain.VineVMManager
 import com.hexadecinull.vineos.helper.SnapshotInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -29,6 +33,7 @@ data class SnapshotsUiState(val items: List<SnapshotInfo> = emptyList(), val bus
 
 @HiltViewModel
 class InstanceDetailViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val instanceRepo: InstanceRepository,
     private val vmManager: VineVMManager,
     prefs: AppPreferences,
@@ -99,8 +104,14 @@ class InstanceDetailViewModel @Inject constructor(
     suspend fun observeSnapshotEvents() {
         vmManager.snapshotEvents.collect { event ->
             if (event.instanceId != instanceIdFlow.value) return@collect
-            val what = if (event.kind == "restore") "Restore" else "Snapshot"
-            val text = if (event.ok) "$what finished" else "$what failed: ${event.message}"
+            val what = context.appString(
+                if (event.kind == "restore") R.string.snapshot_restore_word else R.string.snapshot_snapshot_word,
+            )
+            val text = if (event.ok) {
+                context.appString(R.string.snapshot_finished, what)
+            } else {
+                context.appString(R.string.snapshot_failed, what, event.message)
+            }
             snapshotsFlow.update { it.copy(busy = null, message = text) }
             loadSnapshots()
         }
@@ -116,10 +127,11 @@ class InstanceDetailViewModel @Inject constructor(
 
     fun createSnapshot() {
         val name = "snapshot-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())
-        runSnapshotJob("Creating a snapshot") { vmManager.createSnapshot(it, name) }
+        runSnapshotJob(context.appString(R.string.snapshot_creating)) { vmManager.createSnapshot(it, name) }
     }
 
-    fun restoreSnapshot(name: String) = runSnapshotJob("Restoring $name") { vmManager.restoreSnapshot(it, name) }
+    fun restoreSnapshot(name: String) =
+        runSnapshotJob(context.appString(R.string.snapshot_restoring, name)) { vmManager.restoreSnapshot(it, name) }
 
     fun deleteSnapshot(name: String) {
         viewModelScope.launch {

@@ -17,8 +17,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.hexadecinull.vineos.R
 import com.hexadecinull.vineos.data.models.AbiCompat
 import com.hexadecinull.vineos.data.models.DownloadProgress
 import com.hexadecinull.vineos.data.models.ROMDownloadState
@@ -54,10 +56,10 @@ fun ROMsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("ROMs") },
+                title = { Text(stringResource(R.string.roms_title)) },
                 actions = {
                     IconButton(onClick = { pickRomLauncher.launch(arrayOf("*/*")) }) {
-                        Icon(Icons.Outlined.FileOpen, contentDescription = "Import a .vrom file from storage")
+                        Icon(Icons.Outlined.FileOpen, contentDescription = stringResource(R.string.roms_import))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -87,7 +89,7 @@ fun ROMsScreen(
         ) {
             item {
                 Text(
-                    text = "Available ROMs",
+                    text = stringResource(R.string.roms_available),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 4.dp)
@@ -165,7 +167,7 @@ private fun ROMCard(
                         },
                     )
                     Text(
-                        text = "Android ${rom.androidVersion} · API ${rom.apiLevel}",
+                        text = stringResource(R.string.roms_android_api, rom.androidVersion, rom.apiLevel),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -188,7 +190,7 @@ private fun ROMCard(
                         FilledTonalIconButton(onClick = {}) {
                             Icon(
                                 Icons.Filled.CheckCircle,
-                                contentDescription = "Downloaded",
+                                contentDescription = stringResource(R.string.roms_downloaded),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -196,7 +198,7 @@ private fun ROMCard(
                     progress?.state == ROMDownloadState.DOWNLOADING -> {}
                     else -> {
                         FilledTonalIconButton(onClick = onDownload) {
-                            Icon(Icons.Filled.Download, contentDescription = "Download ${rom.displayName}")
+                            Icon(Icons.Filled.Download, contentDescription = stringResource(R.string.roms_download, rom.displayName))
                         }
                     }
                 }
@@ -210,7 +212,7 @@ private fun ROMCard(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            "Downloading…",
+                            stringResource(R.string.roms_downloading),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -273,7 +275,7 @@ private fun ROMLocalChip() {
         shape = RoundedCornerShape(6.dp)
     ) {
         Text(
-            text = "Local",
+            text = stringResource(R.string.roms_local),
             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onTertiaryContainer,
@@ -303,7 +305,7 @@ private fun ROMUnavailableChip() {
         shape = RoundedCornerShape(6.dp)
     ) {
         Text(
-            text = "Incompatible",
+            text = stringResource(R.string.roms_incompatible),
             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onErrorContainer,
@@ -326,13 +328,13 @@ private fun ROMsEmptyState(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(20.dp))
         Text(
-            "No ROMs available",
+            stringResource(R.string.roms_empty_title),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Check your internet connection, or import a .vrom file from storage using the button above.",
+            stringResource(R.string.roms_empty_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

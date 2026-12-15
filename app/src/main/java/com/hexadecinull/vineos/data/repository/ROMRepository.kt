@@ -3,6 +3,8 @@ package com.hexadecinull.vineos.data.repository
 import android.content.Context
 import android.net.Uri
 import android.os.StatFs
+import com.hexadecinull.vineos.R
+import com.hexadecinull.vineos.appString
 import com.hexadecinull.vineos.data.models.DownloadProgress
 import com.hexadecinull.vineos.data.models.ROMDownloadState
 import com.hexadecinull.vineos.data.models.ROMImage
@@ -72,7 +74,7 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
         runCatching {
             val free = StatFs(romsDir.path).availableBytes
             if (rom.sizeBytes > 0 && free < rom.sizeBytes + MIN_FREE_BYTES) {
-                error("Not enough free storage. This ROM needs ${rom.sizeBytes / MB} MB and ${free / MB} MB are free.")
+                error(context.appString(R.string.download_no_space, rom.sizeBytes / MB, free / MB))
             }
             updateProgress(rom.id, 0L, rom.sizeBytes, ROMDownloadState.DOWNLOADING)
 
@@ -109,10 +111,10 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
             if (!actual.equals(rom.sha256, ignoreCase = true)) {
                 part.delete()
                 updateProgress(rom.id, 0L, rom.sizeBytes, ROMDownloadState.CORRUPTED)
-                error("SHA-256 verification failed for ${rom.id}")
+                error(context.appString(R.string.download_hash_failed, rom.id))
             }
             dest.delete()
-            if (!part.renameTo(dest)) error("Could not save the downloaded ROM")
+            if (!part.renameTo(dest)) error(context.appString(R.string.download_save_failed))
 
             updateProgress(rom.id, rom.sizeBytes, rom.sizeBytes, ROMDownloadState.READY)
             refreshROM(rom.id, dest)
@@ -152,12 +154,12 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
                         digest.update(buf, 0, read)
                     }
                 }
-            } ?: error("Could not open the selected file")
+            } ?: error(context.appString(R.string.import_could_not_open))
 
             val entry = runCatching { readVromManifest(dest) }.getOrNull()
                 ?: run {
                     dest.delete()
-                    error("Not a valid .vrom file (missing or unreadable manifest.json)")
+                    error(context.appString(R.string.import_invalid))
                 }
 
             val rom = ROMImage(
@@ -165,7 +167,7 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
                 displayName = entry.displayName,
                 androidVersion = entry.androidVersion,
                 apiLevel = entry.apiLevel,
-                description = "Imported from device storage",
+                description = context.appString(R.string.import_description),
                 downloadUrl = "",
                 sha256 = digest.digest().joinToString("") { "%02x".format(it) },
                 sizeBytes = dest.length(),
@@ -186,7 +188,7 @@ class ROMRepository @Inject constructor(@ApplicationContext private val context:
 
     private fun readVromManifest(vromFile: File): VromManifestEntry {
         ZipFile(vromFile).use { zip ->
-            val entry = zip.getEntry("manifest.json") ?: error("manifest.json not found in archive")
+            val entry = zip.getEntry("manifest.json") ?: error(context.appString(R.string.download_manifest_missing))
             val text = zip.getInputStream(entry).bufferedReader().use { it.readText() }
             return json.decodeFromString(text)
         }

@@ -19,20 +19,20 @@ class VineApplication : Application() {
             nm.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_VM_RUNNING,
-                    "Running VMs",
+                    appString(R.string.notif_channel_running),
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
-                    description = "Shown while a Wayondroid virtual machine is active"
+                    description = appString(R.string.notif_channel_running_desc)
                     setShowBadge(false)
                 },
             )
             nm.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ROM_DOWNLOAD,
-                    "ROM Downloads",
+                    appString(R.string.notif_channel_rom),
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
-                    description = "Progress notifications for ROM image downloads"
+                    description = appString(R.string.notif_channel_rom_desc)
                     setShowBadge(false)
                 },
             )
