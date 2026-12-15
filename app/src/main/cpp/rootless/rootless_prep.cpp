@@ -163,16 +163,19 @@ std::string rootless_rc(bool own_audio_hal, bool gpu, int ram_mb) {
     return rc;
 }
 
-// What Waydroid's host writes with no GPU device: software GLES (ANGLE on
-// lavapipe) over memfd-backed gralloc buffers. With the GPU, ANGLE runs
-// on gfxstream-vk and gralloc hands out host ColorBuffers. gralloc "vine"
-// (not "default") makes the hwcomposer pass buffers on by handle over
-// android_wlegl, so frames stay on the GPU. zygote must not preload the
-// driver, or its kumquat socket leaks into every fork and zygote's fd
-// check aborts.
+// What Waydroid's host writes with no GPU device: software GLES over
+// memfd-backed gralloc buffers, drawn by the image's own Mesa llvmpipe.
+// ANGLE (over lavapipe) renders every surface whose window has surface
+// insets sheared, which is most system dialogs: the permission prompt,
+// the uninstall confirmation. Mesa draws them correctly and still gives
+// GLES 3.2. With the GPU, ANGLE runs on gfxstream-vk and gralloc hands
+// out host ColorBuffers. gralloc "vine" (not "default") makes the
+// hwcomposer pass buffers on by handle over android_wlegl, so frames
+// stay on the GPU. zygote must not preload the driver, or its kumquat
+// socket leaks into every fork and zygote's fd check aborts.
 std::string waydroid_prop(int dpi, bool gpu) {
     return std::string(gpu ? "ro.hardware.gralloc=vine\n" : "ro.hardware.gralloc=default\n") +
-           "ro.hardware.egl=angle\n" +
+           (gpu ? "ro.hardware.egl=angle\n" : "ro.hardware.egl=mesa\n") +
            (gpu ? "ro.hardware.vulkan=gfxstream\nro.vendor.vine.gpu=1\nro.zygote.disable_gl_preload=true\n" : "ro.hardware.vulkan=lvp\n") +
            "sys.use_memfd=true\n"
            // Codec2 takes linear buffers from DMA-BUF heaps, which apps
@@ -547,23 +550,6 @@ bool prepare_rootfs(const Layout& l, const PrepOptions& o, std::string* error) {
         if (!mkdirs_or_fail(importer_dir, error) ||
             !copy_mode(importer, importer_dir + "/VineImporter.apk", 0644, error)) {
             return false;
-        }
-    }
-    // Waydroid's floating permission dialog draws incorrectly here; install the full-screen
-    // themed PermissionController with the image's platform-test signature when supplied.
-    const std::string permctrl = o.lib_dir + "/libvine_permctrl.so";
-    if (is_regular_file(permctrl)) {
-        const std::string perm_dir = R + "/system/apex/com.android.permission/priv-app";
-        if (DIR* dir = opendir(perm_dir.c_str())) {
-            while (dirent* entry = readdir(dir)) {
-                const std::string name = entry->d_name;
-                if (name.rfind("PermissionController@", 0) != 0) continue;
-                if (!copy_mode(permctrl, perm_dir + "/" + name + "/PermissionController.apk", 0644, error)) {
-                    closedir(dir);
-                    return false;
-                }
-            }
-            closedir(dir);
         }
     }
     return mkdirs_or_fail(l.run + "/pulse", error);
