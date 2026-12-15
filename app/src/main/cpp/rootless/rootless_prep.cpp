@@ -549,6 +549,23 @@ bool prepare_rootfs(const Layout& l, const PrepOptions& o, std::string* error) {
             return false;
         }
     }
+    // Waydroid's floating permission dialog draws incorrectly here; install the full-screen
+    // themed PermissionController with the image's platform-test signature when supplied.
+    const std::string permctrl = o.lib_dir + "/libvine_permctrl.so";
+    if (is_regular_file(permctrl)) {
+        const std::string perm_dir = R + "/system/apex/com.android.permission/priv-app";
+        if (DIR* dir = opendir(perm_dir.c_str())) {
+            while (dirent* entry = readdir(dir)) {
+                const std::string name = entry->d_name;
+                if (name.rfind("PermissionController@", 0) != 0) continue;
+                if (!copy_mode(permctrl, perm_dir + "/" + name + "/PermissionController.apk", 0644, error)) {
+                    closedir(dir);
+                    return false;
+                }
+            }
+            closedir(dir);
+        }
+    }
     return mkdirs_or_fail(l.run + "/pulse", error);
 }
 

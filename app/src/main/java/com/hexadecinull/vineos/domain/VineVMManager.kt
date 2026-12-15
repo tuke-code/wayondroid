@@ -140,6 +140,7 @@ class VineVMManager @Inject constructor(
         if (isRootless(instance.id) && hostAbis.none { it == "arm64-v8a" || it == "x86_64" }) {
             return@withLock fail(instance.id, context.appString(R.string.vm_needs_64bit))
         }
+        if (isRootless(instance.id)) clearPermissionControllerCache(instance)
         val engine = helperFor(instance.id)
         val up = engine.connect()
         if (up is HelperState.Failed) return@withLock fail(instance.id, up.reason)
@@ -176,6 +177,17 @@ class VineVMManager @Inject constructor(
         hostBridges.getOrPut(instance.id) {
             HostBridgeServer(context, instance) { packageName -> installHostApp(instance, packageName) }
                 .also { it.start(scope) }
+        }
+    }
+
+    // PackageManager caches the parsed system APK by build fingerprint alone. After the
+    // rootless prep replaces PermissionController, drop its cache entry so the next scan sees it.
+    private fun clearPermissionControllerCache(instance: VMInstance) {
+        val cacheRoot = File(instance.storagePath, "rootless/data/system/package_cache")
+        cacheRoot.listFiles()?.forEach { variant ->
+            variant.listFiles()?.forEach { entry ->
+                if (entry.name.startsWith("PermissionController@")) entry.deleteRecursively()
+            }
         }
     }
 

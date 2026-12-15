@@ -111,8 +111,9 @@ android {
         jniLibs {
             // libvine_helper.so is an executable that su starts, so it has to be extracted to disk instead of mapped from the APK
             useLegacyPackaging = true
-            // This entry is the preinstalled guest app (an APK zip), not an ELF library.
+            // These entries are the preinstalled guest app and the patched permission UI (APK zips), not ELF libraries.
             keepDebugSymbols += "**/libvine_importer.so"
+            keepDebugSymbols += "**/libvine_permctrl.so"
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -213,3 +214,12 @@ val stageGuestImporter = tasks.register<Copy>("stageGuestImporter") {
     into(layout.projectDirectory.dir("src/main/jniLibs/arm64-v8a"))
 }
 tasks.named("preBuild") { dependsOn(stageGuestImporter) }
+
+// Permission dialogs use floating windows that render incorrectly under the rootless engine;
+// the patched PermissionController keeps the stock API but gives its permission activity a full-screen theme.
+val stagePermissionController = tasks.register<Copy>("stagePermissionController") {
+    from(rootProject.file("prebuilt/permctrl/PermissionController.zip"))
+    rename { "libvine_permctrl.so" }
+    into(layout.projectDirectory.dir("src/main/jniLibs/arm64-v8a"))
+}
+tasks.named("preBuild") { dependsOn(stagePermissionController) }
