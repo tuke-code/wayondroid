@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Wayondroid</string>
+    <string name="app_name">MeAndeoid</string>
 
     <!-- Navigation and common actions -->
     <string name="nav_instances">虚拟机</string>
@@ -97,7 +97,7 @@
     <string name="settings_ok">正常</string>
     <string name="settings_errno">错误码 %1$d</string>
     <string name="settings_about">关于</string>
-    <string name="settings_about_wayondroid">关于 Wayondroid</string>
+    <string name="settings_about_wayondroid">关于 MeAndeoid</string>
 
     <!-- Display choices -->
     <string name="nav_hidden">隐藏</string>
@@ -209,10 +209,10 @@
     <string name="shortcuts_error_list">无法读取应用列表</string>
 
     <!-- About -->
-    <string name="about_title">关于 Wayondroid</string>
+    <string name="about_title">关于 MeAndeoid</string>
     <string name="about_open_source">开源</string>
     <string name="about_licenses">许可协议</string>
-    <string name="about_licenses_desc">Wayondroid 内置的第三方库</string>
+    <string name="about_licenses_desc">MeAndeoid 内置的第三方库</string>
     <string name="about_version">版本</string>
     <string name="about_application_id">应用 ID</string>
     <string name="about_build_type">构建类型</string>
@@ -258,7 +258,7 @@
 
     <!-- Notifications -->
     <string name="notif_channel_running">运行中的虚拟机</string>
-    <string name="notif_channel_running_desc">Wayondroid 虚拟机运行时显示</string>
+    <string name="notif_channel_running_desc">MeAndeoid 虚拟机运行时显示</string>
     <string name="notif_channel_rom">ROM 下载</string>
     <string name="notif_channel_rom_desc">ROM 镜像下载进度通知</string>
     <string name="notif_starting_instance">正在启动虚拟机</string>

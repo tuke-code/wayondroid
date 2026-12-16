@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Wayondroid</string>
+    <string name="app_name">MeAndeoid</string>
 
     <!-- Navigation and common actions -->
     <string name="nav_instances">Instances</string>
@@ -97,7 +97,7 @@
     <string name="settings_ok">ok</string>
     <string name="settings_errno">errno %1$d</string>
     <string name="settings_about">About</string>
-    <string name="settings_about_wayondroid">About Wayondroid</string>
+    <string name="settings_about_wayondroid">About MeAndeoid</string>
 
     <!-- Display choices -->
     <string name="nav_hidden">Hidden</string>
@@ -209,10 +209,10 @@
     <string name="shortcuts_error_list">Could not read the app list</string>
 
     <!-- About -->
-    <string name="about_title">About Wayondroid</string>
+    <string name="about_title">About MeAndeoid</string>
     <string name="about_open_source">Open Source</string>
     <string name="about_licenses">Licenses</string>
-    <string name="about_licenses_desc">Third-party libraries bundled with Wayondroid</string>
+    <string name="about_licenses_desc">Third-party libraries bundled with MeAndeoid</string>
     <string name="about_version">Version</string>
     <string name="about_application_id">Application ID</string>
     <string name="about_build_type">Build type</string>
@@ -258,7 +258,7 @@
 
     <!-- Notifications -->
     <string name="notif_channel_running">Running VMs</string>
-    <string name="notif_channel_running_desc">Shown while a Wayondroid virtual machine is active</string>
+    <string name="notif_channel_running_desc">Shown while a MeAndeoid virtual machine is active</string>
     <string name="notif_channel_rom">ROM Downloads</string>
     <string name="notif_channel_rom_desc">Progress notifications for ROM image downloads</string>
     <string name="notif_starting_instance">Starting an instance</string>

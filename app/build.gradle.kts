@@ -17,16 +17,25 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
+// This localized fork ships as "MeAndeoid" under its own application id so it can be
+// installed next to an upstream Wayondroid build (same icon, different name).
+// Both values can still be overridden for a one-off comparison build, e.g.
+//   gradlew :app:assembleDebug -PcoexistApplicationId=com.hexadecinull.vineos.compare -PcoexistAppLabel=Compare
+val coexistApplicationId = providers.gradleProperty("coexistApplicationId").orNull
+val coexistAppLabel = providers.gradleProperty("coexistAppLabel").orNull
+
 android {
     namespace = "com.hexadecinull.vineos"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.hexadecinull.vineos"
+        applicationId = coexistApplicationId ?: "com.hexadecinull.vineos.meandeoid"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0-alpha"
+
+        manifestPlaceholders["appLabel"] = coexistAppLabel ?: "@string/app_name"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
